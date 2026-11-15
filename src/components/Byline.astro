@@ -1,0 +1,35 @@
+---
+/**
+ * 本頁作者與審稿人。資料在 src/data/editorial.js，欄位空就整塊不出現。
+ * 不要在這裡寫任何預設姓名 —— 沒有真人具名時，寧可不顯示。
+ */
+import { creditsFor } from '../data/editorial.js';
+
+const { author, reviewer, reviewedAt } = creditsFor(Astro.url.pathname);
+const who = (p) => [p.name, p.role].filter(Boolean).join('，');
+---
+
+{(author || reviewer) && (
+  <p class="byline">
+    {author && (
+      <span>撰文：{author.url ? <a href={author.url} rel="noopener">{who(author)}</a> : who(author)}</span>
+    )}
+    {reviewer && (
+      <span>
+        審稿：{reviewer.url ? <a href={reviewer.url} rel="noopener">{who(reviewer)}</a> : who(reviewer)}
+        {reviewer.credential && `（${reviewer.credential}）`}
+        {reviewedAt && `，審閱日期 ${reviewedAt}`}
+      </span>
+    )}
+  </p>
+)}
+
+<style>
+  .byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+</style>

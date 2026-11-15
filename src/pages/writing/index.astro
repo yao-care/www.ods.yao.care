@@ -1,14 +1,18 @@
 ---
 /**
- * 公文怎麼寫：函的主旨／說明／辦法、簽的主旨／說明／擬辦，以及擬稿的官方規定。
+ * 公文怎麼寫：函、簽、公告的三段，稿面欄位，以及稿子擬好之後的核稿流程。
  *
  * 為什麼有這一頁（2026-08-20）：實搜「公文範例」，前排是政大、清大、成大、中央
- * 秘書室的**教學** PDF（公文用字、稱謂、上行平行下行文的期望語差異、核稿要點）——
- * 使用者要的是「教我怎麼寫」，不是「給我看一則」。本站十則案例全文回答的是後者。
+ * 秘書室的**教學** PDF —— 使用者要的是「教我怎麼寫」，不是「給我看一則」。
  * 判定過程見 docs/keyword-validation/2026-08-20-pinned-14.md。
  *
- * 資料來自 src/data/gov-terms.json 的 drafting 區塊，由 scripts/fetch-gov-terms.py
- * 解析行政院《文書處理手冊》官方 PDF 產生。**不要在這頁手寫規則。**
+ * 2026-11-15 改寫（docs/decisions/2026-11-15-index-scope.md）：原本這頁大半是把
+ * 《文書處理手冊》的條文逐條列出來（gov-terms.json 原樣灌進清單），正文約六成是照抄。
+ * 改成實務指南：用自己的話講每一段要回答什麼、承辦最常錯在哪，條文只標點次、
+ * 必要時引一句，全文請讀者看官方原檔。**不要再把 gov-terms.json 的清單整份灌回來。**
+ *
+ * 點次（第 16、17、19、30～35 點、附錄 5）對照 104 年 7 月版手冊 PDF 查過。
+ * 手冊改版時要重核點次，並重跑 `pnpm gen:gov-terms`（來源與版次從那份 JSON 取）。
  */
 import ArticlePage from '../../layouts/ArticlePage.astro';
 import PageToc from '../../components/PageToc.astro';
@@ -19,109 +23,73 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
-const { drafting, sign, numberRules, workflow, _source: source, _generated: generated } = terms;
-
-/** 三段各自的官方原文，配上一句白話說明它實際上在回答什麼問題。 */
-const SECTIONS = [
-  {
-    name: '主旨',
-    asks: '這份公文要對方做什麼？',
-    rule: drafting.sections.subject,
-    hint: '不分項、一段到底、句末帶期望語。這是最常被退的地方。',
-  },
-  {
-    name: '說明',
-    asks: '為什麼？依據是什麼？前情如何？',
-    rule: drafting.sections.explanation,
-    hint: '主旨塞不下的事實、來源與理由放這裡；函覆要在第一項引敘來文日期與字號。',
-  },
-  {
-    name: '辦法',
-    asks: '具體要對方怎麼做？',
-    rule: drafting.sections.method,
-    hint: '段名可以換成「建議」「請求」「擬辦」「公告事項」「核示事項」。',
-  },
-];
+const { _source: source } = terms;
+const handbook = `《${source.name}》`;
 
 const caseByKey = Object.fromEntries(CASES.map((c) => [c.key, c]));
 const showcase = ['grant_report', 'subsidy_apply', 'petition_reply'].map((k) => caseByKey[k]).filter(Boolean);
 
 const description =
-  '函的主旨、說明、辦法與簽的主旨、說明、擬辦分別怎麼寫，先簽後稿與簽稿併陳的分野，'
-  + '速別、密等、正本副本等稿面欄位怎麼填，以及陳核、核稿、會稿、閱稿、判行各關看什麼，'
-  + '逐條取自行政院文書處理手冊官方版本。';
+  '函的主旨、說明、辦法與簽的主旨、說明、擬辦各在回答什麼，公告為什麼沒有辦法段，'
+  + '速別、密等、正本副本怎麼填，稿子擬好後陳核、核稿、會稿、閱稿、判行各關看什麼。'
+  + '依行政院文書處理手冊整理的實務寫法，附點次。';
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 
 const faqPairs = [
   {
     q: '公文的主旨要怎麼寫？',
-    a: '主旨是全文精要，說明行文目的與期望，應力求具體扼要；不分項，文字緊接段名冒號之右書寫。'
-      + '概括的期望語（請核示、請查照、請照辦）列入主旨，不在辦法段重複。',
+    a: '一句話講完「要對方做什麼」，句末接期望語（請查照、請核示、請照辦）。主旨不分項；'
+      + '有辦理期限的，期限寫在主旨裡。依據是文書處理手冊第 16 點與第 19 點。',
   },
   {
-    q: '什麼時候要寫「說明」段？',
-    a: '當案情必須就事實、來源或理由作較詳細的敘述，無法在主旨內容納時才用說明段。'
-      + '主旨、說明、辦法三段可以靈活運用，一段能寫完就不必勉強湊成兩段、三段。',
+    q: '什麼時候需要「說明」段？',
+    a: '主旨裝不下的來龍去脈、依據與前案才放說明段。一段能寫完就不必硬湊三段，手冊明文允許。',
   },
   {
     q: '函覆公文要注意什麼？',
-    a: '訂有辦理或復文期限的，期限要寫進主旨；擬辦復文或轉行的稿件，要敘入來文機關的發文日期與字號，'
-      + '以便查考。引敘原文時直接語氣要改成間接語氣，「貴」「鈞」要改成「本」「該」。',
+    a: '說明段第一項先引來文的發文日期與字號，方便對方調卷；引來文時把「貴」「鈞」改成「本」「該」或機關名稱。',
   },
   {
     q: '簽跟函的三段一樣嗎？',
-    a: '不一樣。函是主旨、說明、辦法；簽是主旨、說明、擬辦。擬辦是簽的重點所在，'
-      + '要針對案情提出具體處理意見或解決方案。手冊還規定各段應截然劃分：'
-      + '說明段不提擬辦意見，擬辦段不重複說明。',
+    a: '不一樣。函是主旨、說明、辦法；簽是主旨、說明、擬辦。擬辦是簽的重點，要寫出你建議長官怎麼決定，'
+      + '而且說明段不放意見、擬辦段不重講事實。',
   },
   {
     q: '什麼時候要先簽後稿？',
-    a: '政策性或重大興革案件、牽涉較廣而會商未獲結論的案件、擬提決策會議討論的案件、'
-      + '重要人事案件，以及其他性質重要必須先行簽請核定的案件。'
-      + '案情簡單或例行承轉的，以稿代簽即可。',
+    a: '政策性或重大興革、會商沒有結論、要提決策會議、重要人事這幾類，先簽請核定再擬稿；'
+      + '案情簡單或例行承轉的，直接以稿代簽。見手冊第 19 點。',
   },
   {
     q: '公文的「速別」要怎麼填？',
-    a: '速別指的是希望受文機關辦理的速別，應確實考量案件性質，填「最速件」、「速件」或「普通件」。'
-      + '如果是限期公文，則不必填列速別。',
+    a: '填你希望對方多快辦：最速件、速件或普通件。已經在主旨寫了期限的限期公文，速別不必填。',
   },
   {
     q: '正本和副本差在哪裡？',
-    a: '正本與副本都要分別逐一書明全銜，或以明確的總稱概括表示；地址非眾所周知的要註明。'
-      + '機關內部另可用加發「抄本（件）」的方式處理。實務上的差別在於誰有辦理義務、誰只是知悉。',
+    a: '正本是要對方辦，副本是讓對方知道。要副本收受者也做事時，得在說明段寫清楚要他做什麼，只列在副本欄不算交辦。',
   },
   {
-    q: '核稿、會稿、閱稿、判行分別是誰在做？',
-    a: '手冊把文書處理分成收文處理、文件簽辦、文稿擬判、發文處理、歸檔處理五個步驟。'
-      + '核決權責區分為初核（承辦人的直接主管）、覆核（直接主管的上級核稿者）、'
-      + '會核（與本案有關的主管人員）與決定者（依分層負責規定的最後決定人）。'
-      + '文稿的判行按分層負責規定辦理，同意發文批示「發」，不必繕發或尚須考慮的批「不發」或「緩發」。',
-  },
-  {
-    q: '公文送會出去，沒表示意見會怎樣？',
-    a: '各單位對其他單位送會的簽稿如有意見應即提出；未提出意見，一經會簽即視為同意，'
-      + '並應共同負責。會稿單位有不同意見時，由主辦單位綜合修改後再送決定。'
-      + '非政策性的緊急文稿，為爭取時效得先發後會。',
+    q: '送會的公文沒表示意見會怎樣？',
+    a: '視為同意，而且要共同負責。有意見要在會簽時提出，見手冊第 33 點。',
   },
   {
     q: '一份來文講了好幾件事怎麼辦？',
-    a: '擬稿以一文一事為原則。來文如果是一文數事，可以分成數文答復。',
+    a: '擬稿以一文一事為原則，可以拆成幾份分別回覆。',
   },
 ];
 
 // 章節的單一真實來源：<h2> 的 id 與文字、目錄的連結全部取這一份。
-// 錨點存在與否由 scripts/check-anchors.mjs 在 build 後守門。
+// id 有別頁連進來（#workflow、#draft-fields、#numbers），改名前先 grep。
 const S = {
-  sections: { id: 'three-sections', label: '一、三段各自在回答什麼' },
-  letter: { id: 'letter-notes', label: `二、「函」的 ${drafting.letterNotes.length} 條撰擬要領` },
-  sign: { id: 'sign', label: '三、「簽」不是「函」：三段是主旨、說明、擬辦' },
-  announce: { id: 'announcement', label: '四、「公告」是第三種：主旨、依據、公告事項' },
-  fields: { id: 'draft-fields', label: `五、稿面上要填的 ${workflow.draftFields.length} 個欄位：速別、密等、正本副本` },
-  cautions: { id: 'cautions', label: `六、擬稿的 ${drafting.cautions.length} 條注意事項` },
-  numbers: { id: 'numbers', label: '七、數字什麼時候用阿拉伯數字、什麼時候用中文數字' },
+  sections: { id: 'three-sections', label: '一、函的三段各在回答什麼' },
+  letter: { id: 'letter-notes', label: '二、函最常被退的七個地方' },
+  sign: { id: 'sign', label: '三、簽的三段是主旨、說明、擬辦' },
+  announce: { id: 'announcement', label: '四、公告的三段是主旨、依據、公告事項' },
+  fields: { id: 'draft-fields', label: '五、稿面欄位：速別、密等、正本副本怎麼填' },
+  cautions: { id: 'cautions', label: '六、擬稿時自己先檢查的事' },
+  numbers: { id: 'numbers', label: '七、數字用阿拉伯數字還是中文數字' },
   flow: { id: 'workflow', label: '八、擬好之後：陳核、核稿、會稿、閱稿、判行' },
-  quality: { id: 'quality', label: '九、公文書的品質要求' },
+  quality: { id: 'quality', label: '九、「簡、淺、明、確」落到稿子上' },
   examples: { id: 'examples', label: '看規則怎麼落到紙上' },
 };
 
@@ -139,7 +107,7 @@ const schema = {
       inLanguage: 'zh-Hant-TW',
       citation: {
         '@type': 'Legislation',
-        name: `${source.issuer}《${source.name}》${source.edition}`,
+        name: `${source.issuer}${handbook}${source.edition}`,
         url: source.url,
       },
     },
@@ -169,164 +137,206 @@ const faq = {
   title="公文怎麼寫：函與簽的三段、稿面欄位與核稿流程｜公文 AI"
   description={description}
   heading="公文怎麼寫"
-  lead="三段式不是填空題，而且函、簽、公告的三段各不相同。搞清楚每一段在回答什麼問題，剩下的就是把話講清楚。"
+  lead="三段式不是填空題，函、簽、公告的三段也各不相同。先弄清楚每一段在回答什麼，再把話講清楚。以下依行政院文書處理手冊整理，每一節標了點次，要看原文請對照官方原檔。"
 >
   <p class="cross">
-    這頁講規則。要看規則落在真實公文裡長什麼樣，<a href={`${base}cases/`}>公文範例庫</a>每一則都是完整全文；
+    這頁講寫法。要看寫法落在真實公文裡長什麼樣，<a href={`${base}cases/`}>公文範例庫</a>每一則都是完整全文；
     稱謂語與期望語怎麼配對象，查<a href={`${base}usage/`}>公文用語表</a>。
   </p>
 
   <PageToc items={Object.values(S)} />
 
   <h2 id={S.sections.id}>{S.sections.label}</h2>
-  {SECTIONS.map((s) => (
-    <section class="seg">
-      <h3>{s.name}：{s.asks}</h3>
-      <p>{s.hint}</p>
-      <blockquote>{s.rule}</blockquote>
-    </section>
-  ))}
-  <p class="note">{drafting.sections.flexible}</p>
+  <p class="basis">依據：手冊第 16 點第 3 款（分段要領）。</p>
+  <section class="seg">
+    <h3>主旨：這份公文要對方做什麼？</h3>
+    <p>
+      寫成一句話，句末接期望語。讀的人只看主旨就該知道要他做什麼、什麼時候前做完。
+      主旨不分項，不寫「詳如說明」這種把重點往後推的句子。
+    </p>
+    <p class="eg">
+      例：「檢送本會 115 年度社區環境改善計畫補助經費核銷資料 1 份，請查照。」
+      對方要做的事（查照）、標的（核銷資料）、份數，一句交代完。
+    </p>
+  </section>
+  <section class="seg">
+    <h3>說明：為什麼？依據是什麼？前情如何？</h3>
+    <p>
+      主旨裝不下的事實、來源與理由放這裡。函覆的第一項先寫來文日期與字號，
+      對方承辦才調得到卷。分項時每項只講一件事。
+    </p>
+  </section>
+  <section class="seg">
+    <h3>辦法：具體要對方怎麼做？</h3>
+    <p>
+      要求比「請查照」更具體時才需要這一段，例如請對方在某日前回填、派員出席、改正哪幾項。
+      段名可以依內容換成「建議」「請求」「核示事項」；項目多到像一張表，就改成附件。
+    </p>
+  </section>
+  <p class="note">
+    三段不必湊滿。一段能講完的事寫一段就好，手冊明文允許，硬湊出來的說明段反而讓人找不到重點。
+  </p>
 
   <h2 id={S.letter.id}>{S.letter.label}</h2>
-  <p>手冊對「函」的正文另外點名了這幾件事，都是承辦最常漏的。</p>
+  <p class="basis">依據：手冊第 19 點第 3 款（稿之撰擬）。</p>
   <ol class="rules">
-    {drafting.letterNotes.map((t) => <li>{t}</li>)}
+    <li><strong>期限沒寫進主旨。</strong>有辦理或回覆期限，寫在主旨，不要藏在說明第三項。</li>
+    <li><strong>轉文照抄原文。</strong>轉行的公文要摘要來文重點，不寫「照錄原文，敘至某處」；真的太長就列為附件。</li>
+    <li><strong>期望語寫兩次。</strong>「請查照」「請核示」放在主旨，辦法段不再重複；辦法段只寫具體要做的事。</li>
+    <li><strong>一項講兩件事。</strong>說明與辦法分項時，一項一意。</li>
+    <li><strong>首長署名寫全名。</strong>擬稿時首長職銜後寫姓、名字用「○○」即可。</li>
+    <li><strong>要副本做事卻沒交代。</strong>副本只列在副本欄，對方只會存查；要他做什麼，在說明段寫明。</li>
+    <li><strong>附件份數沒寫，或正副本附件不同卻沒分開寫。</strong></li>
   </ol>
 
   <h2 id={S.sign.id}>{S.sign.label}</h2>
+  <p class="basis">依據：手冊第 19 點第 1、2 款。</p>
   <p>
-    這是最容易搞混的地方 —— 簽的第三段叫「<strong>擬辦</strong>」，不是「辦法」。
-    簽是對內陳報長官核示用的上行文，重點在於你要建議長官怎麼決定。
+    簽是對內陳報長官、請長官決定的文書，第三段叫<strong>擬辦</strong>，不叫辦法。
+    寫簽的人要回答的是「我建議怎麼做」，所以擬辦是全篇的重點。
   </p>
   <ul class="rules">
-    {sign.sections.map((t) => <li>{t}</li>)}
+    <li><strong>主旨</strong>：一段寫完，同時點出這份簽要長官決定什麼。</li>
+    <li><strong>說明</strong>：案子從哪來、前案怎麼處理、依據哪條規定。只寫事實與分析，不放意見。</li>
+    <li><strong>擬辦</strong>：具體的處理意見。有兩個以上方案時分項列出，讓長官能直接圈選；不要寫「可否之處，敬請核示」就交差。</li>
   </ul>
 
-  <h3>什麼時候先簽後稿、什麼時候簽稿併陳</h3>
-  <p><strong>先簽後稿</strong>（先簽請核准，再擬公文稿）：</p>
-  <ul class="rules">
-    {sign.modes.signFirst.map((t) => <li>{t}</li>)}
-  </ul>
-  <p><strong>簽稿併陳</strong>（簽與稿一起陳核）：</p>
-  <ul class="rules">
-    {sign.modes.together.map((t) => <li>{t}</li>)}
-  </ul>
-  <p class="note"><strong>以稿代簽</strong>：{sign.modes.draftOnly}</p>
-
-  <h3>簽的款式</h3>
-  <ul class="rules">
-    {sign.style.map((t) => <li>{t}</li>)}
-  </ul>
+  <h3>先簽後稿、簽稿併陳、以稿代簽怎麼選</h3>
+  <table>
+    <thead><tr><th>方式</th><th>什麼時候用</th></tr></thead>
+    <tbody>
+      <tr><td>先簽後稿</td><td>政策性或重大興革、會商沒有結論、要提決策會議、重要人事，或其他得先請長官定調的案子。長官批了才擬對外的稿。</td></tr>
+      <tr><td>簽稿併陳</td><td>稿子本身需要另外說明背景、依法准駁但案情特殊、或趕時間來不及先請示。簽與稿一起送。案情簡單時簽可以不分段、直接條列。</td></tr>
+      <tr><td>以稿代簽</td><td>案情簡單或例行承轉，直接擬稿陳核，不另寫簽。</td></tr>
+    </tbody>
+  </table>
+  <p class="note">
+    只是存查或很簡單的來文，可以直接在原件空白處簽擬，不必另起一份。
+  </p>
 
   <h2 id={S.announce.id}>{S.announce.label}</h2>
+  <p class="basis">依據：手冊第 17 點第 3 款。</p>
   <p>
-    公告既不是函的「辦法」，也不是簽的「擬辦」——它的三段是
-    <strong>主旨、依據、公告事項</strong>。依據段引據法規條文名稱或機關來函；
-    公告事項段分項條列。內容僅就主旨補充事實經過或理由時，段名才改用「說明」。
-    <strong>公告沒有「辦法」段。</strong>
+    公告的對象是不特定的民眾，所以結構和函不同：<strong>主旨</strong>講公告的目的與要求、
+    <strong>依據</strong>寫法規條文名稱或機關來函、<strong>公告事項</strong>分項列出要大家知道或遵守的事。
+    公告事項只是補充事實或理由時，段名改用「說明」。<strong>公告沒有「辦法」段</strong>，
+    主旨也不必加期望語。
   </p>
+  <ul class="rules">
+    <li>依據段非必要不寫來文日期與字號，寫法規名稱與條號就好。</li>
+    <li>另有簡章、附表時，公告事項寫「參閱某某簡章」，不要把簡章內容再抄一遍。</li>
+    <li>一般工程招標、標購物品的公告可以用定型化格式，不套三段式。</li>
+  </ul>
   <p class="note">
-    三種文別的段名對照，以及各文別的用印方式，整理在<a href={`${base}doc-types/`}>文別怎麼選</a>。
+    函、簽、公告的段名對照與用印方式，整理在<a href={`${base}doc-types/`}>文別怎麼選</a>。
   </p>
 
   <h2 id={S.fields.id}>{S.fields.label}</h2>
+  <p class="basis">依據：手冊第 31 點（並參附錄 6 的稿面範例）。</p>
   <p>
-    三段式講的是正文，但稿紙上還有一排欄位要填，而且填錯會直接影響對方怎麼辦這件事 ——
-    速別決定人家多快處理，密等決定這份文能不能給第三人看，正本與副本決定誰有義務辦、誰只是知道。
-    這幾格手冊逐一寫過怎麼填。
+    正文以外，稿紙上還有一排欄位。填錯會直接影響對方怎麼辦這件事，下面是最常出問題的幾格。
   </p>
   <dl class="fields">
-    {workflow.draftFields.map((t) => {
-      const [name, ...rest] = t.split('：');
-      return (
-        <>
-          <dt>{name}</dt>
-          <dd>{rest.join('：')}</dd>
-        </>
-      );
-    })}
+    <dt>速別</dt>
+    <dd>填你希望對方辦理的速度：最速件、速件、普通件。限期公文已經在主旨寫了期限，速別不必再填。不要每份都填最速件，對方會開始不信這一格。</dd>
+    <dt>密等及解密條件</dt>
+    <dd>非機密文書空著不填。屬機密的填等級，解密條件或保密期限用括弧寫在後面；等級怎麼判定看手冊第 49 點以下的機密文書規定。</dd>
+    <dt>附件</dt>
+    <dd>寫名稱、形式（紙本、電子檔）與數量。正文裡也要提到附件，兩邊對得上。</dd>
+    <dt>正本、副本</dt>
+    <dd>寫機關全銜，或用明確的總稱（例如「各區公所」）。正本是要辦的、副本是要知道的；內部單位可以用「抄本」處理。</dd>
+    <dt>收文日期字號</dt>
+    <dd>函覆或併辦時，把來文的收文號填上；幾件併辦就全部填，來文附在稿後。</dd>
+    <dt>承辦單位、承辦人、分類號、保存年限</dt>
+    <dd>承辦人簽名或蓋章並註明辦稿時間；分類號與保存年限依機關的檔案分類表填。</dd>
   </dl>
-  <p class="note">
-    這 {workflow.draftFields.length} 項是稿面欄位。附件的檢點與編號、特殊處理事項（刊登公報、
-    出版品揭示）另有規定，條文在手冊同一點的後半，本站不轉述 —— 看<a href={source.url} rel="noopener">官方原檔</a>。
-  </p>
 
   <h2 id={S.cautions.id}>{S.cautions.label}</h2>
+  <p class="basis">依據：手冊第 16 點第 2 款（擬稿注意事項）。</p>
+  <p>送陳之前，自己先過一遍這幾件事。前四件是承辦被退稿最常見的原因。</p>
   <ol class="rules">
-    {drafting.cautions.map((t) => <li>{t}</li>)}
+    <li><strong>人名、地名、日期、金額、條號再對一次。</strong>這一類錯，核稿的人通常看不出來，發出去才被對方抓到。</li>
+    <li><strong>來文日期與字號有沒有寫。</strong>函覆與轉行的稿一定要寫。</li>
+    <li><strong>有沒有給意見。</strong>只寫「可否照准」「究應如何辦理」把球丟回去，手冊明文不行；要提出具體建議。</li>
+    <li><strong>語氣有沒有轉成間接。</strong>引來文時，「貴」「鈞」改成「本」「該」或機關名稱。</li>
+    <li>一份稿只講一件事；來文一文數事的，可以拆開分別回。</li>
+    <li>引法規或來文摘要就好，真的要全文就以附件附送。</li>
+    <li>不常見的簡稱寫全名；重要的外文譯名，括號附原文。</li>
+    <li>已經分行給其他機關的，文末註明，免得對方重複行文。</li>
+    <li>多個機關同時出現時，照機關既定的順序排。</li>
+    <li>兩頁以上的紙本要裝訂、蓋騎縫章、加頁碼。</li>
   </ol>
 
   <h2 id={S.numbers.id}>{S.numbers.label}</h2>
-  <p>
-    公文書橫式書寫數字使用原則的三條規則。金額寫成「新臺幣伍拾萬元整」屬於慣用語與防竄改
-    的另一套要求，不在這三條之內。
-  </p>
-  <ol class="rules">
-    {numberRules.map((t) => <li>{t}</li>)}
-  </ol>
+  <p class="basis">依據：手冊附錄 5「公文書橫式書寫數字使用原則」。</p>
+  <p>判斷的方法是看這個數字拿來做什麼：</p>
+  <ul class="rules">
+    <li><strong>用阿拉伯數字</strong>：會被拿來計算、比對或查詢的數字，例如日期、時間、編號、發文字號、電話、門牌、金額統計、計量單位。引述法規的條、項、款，也用阿拉伯數字（第 19 條第 2 項）。</li>
+    <li><strong>用中文數字</strong>：描述性的詞、專有名詞與慣用語，例如「一律」「三讀」「第一線」、地名人名裡的數字。</li>
+  </ul>
   <p class="note">
-    這三條講的是「該用哪一種」。手上已經有一個數字要換成國字大寫（金額、支票、核銷憑證），
-    對照表與換算在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
-  </p>
-  <p class="note">
-    完整的數字用法舉例一覽表在手冊附錄 5，
-    本站不重製那張表（兩層表頭的合併儲存格，機器解出來的對照關係不可靠）——
-    請看<a href={source.url} rel="noopener">官方原檔</a>。
+    制定或修正法規條文本身時另依中央法規標準法的寫法，那是法制作業，一般公文用不到。
+    金額寫成「新臺幣伍拾萬元整」是另一回事（防竄改的大寫），換算與對照表在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
+    完整的舉例一覽表在手冊附錄 5，請看<a href={source.url} rel="noopener">官方原檔</a>。
   </p>
 
   <h2 id={S.flow.id}>{S.flow.label}</h2>
   <p>
-    稿擬好不等於事情辦完。手冊把文書處理拆成 {workflow.steps.length} 個步驟，
-    承辦寫的那一段只在第二、三步；接下來稿子會經過主管初核、上級覆核、相關單位會稿，
-    再由文書單位閱稿，最後依分層負責由有權者判行。
+    稿擬好不等於事情辦完。手冊把文書處理分成收文、簽辦、擬判、發文、歸檔五個步驟，
+    承辦寫的只在中間；稿子接著要過下面幾關。
   </p>
-  <ol class="rules">
-    {workflow.steps.map((t) => <li>{t}</li>)}
-  </ol>
-
-  <h3>陳核：誰簽在哪一格</h3>
-  <ul class="rules">
-    {workflow.stages.submit.map((t) => <li>{t}</li>)}
-  </ul>
-
-  <h3>核稿：主管改稿的規矩</h3>
-  <ul class="rules">
-    {workflow.stages.review.map((t) => <li>{t}</li>)}
-  </ul>
-
-  <h3>會稿：送會出去以後</h3>
-  <p class="note">
-    最容易吃虧的是第二條 —— <strong>沒表示意見就等於同意，而且要共同負責</strong>。
-  </p>
-  <ul class="rules">
-    {workflow.stages.joint.map((t) => <li>{t}</li>)}
-  </ul>
-
-  <h3>閱稿：文書單位會看的 {workflow.stages.proofread.length} 件事</h3>
+  <table>
+    <thead><tr><th>關卡</th><th>誰</th><th>看什麼、承辦要注意什麼</th><th>點次</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>陳核</td><td>承辦人</td>
+        <td>稿子連同來文放進公文夾送出。和別的單位有關的，先會商或送會。擬了兩種以上方案，長官要明確擇一，承辦自己則不能沒有意見就送。</td>
+        <td>第 30 點</td>
+      </tr>
+      <tr>
+        <td>核稿</td><td>直接主管、上級主管</td>
+        <td>主管改稿是在旁邊加註，不塗掉原句；改到機密性、時限或關鍵字句要簽章負責。主管看不懂案情會直接問承辦，所以說明段寫清楚能省一輪。</td>
+        <td>第 32 點</td>
+      </tr>
+      <tr>
+        <td>會稿</td><td>相關單位主管</td>
+        <td><strong>會簽時沒提意見，就算同意，而且要共同負責。</strong>有不同意見時由主辦單位綜合修改再送決定。非政策性的急件可以先發後會。</td>
+        <td>第 33 點</td>
+      </tr>
+      <tr>
+        <td>閱稿</td><td>文書單位</td>
+        <td>簽稿是否相符、前後案情是否連貫、該會的單位會了沒、格式數字標點與條號、錯別字與措詞。有不同意見要找承辦或主管改，不直接動手改。</td>
+        <td>第 34 點</td>
+      </tr>
+      <tr>
+        <td>判行</td><td>依分層負責的決定者</td>
+        <td>批「發」就發文；批「不發」或「緩發」表示還要考慮。重要的稿由主辦人或單位主管親自遞送。</td>
+        <td>第 35 點</td>
+      </tr>
+    </tbody>
+  </table>
   <p>
-    這是官方版的人工檢查清單。本站的<a href={`${base}checks/`}>格式檢核</a>對得上其中幾條 ——
-    程式、數字、標點與引用法規條文正不正確、有沒有錯別字，機器可以先過一遍。
-    對不上的幾條（簽稿是否相符、前後案情是否連貫、有關單位已否會洽）要人看，
-    因為那要知道這個案子先前發生過什麼。
+    閱稿那一關的項目，有幾條機器可以先替你過：格式、數字、標點、條號寫法與錯別字，
+    本站的<a href={`${base}checks/`}>格式檢核</a>就是做這件事。
+    簽稿是否相符、前後案情是否連貫、該會的單位有沒有會到，要知道這個案子先前發生什麼，得由人看。
   </p>
-  <ol class="rules">
-    {workflow.stages.proofread.map((t) => <li>{t}</li>)}
-  </ol>
-
-  <h3>判行：批「發」、「不發」還是「緩發」</h3>
-  <ul class="rules">
-    {workflow.stages.approve.map((t) => <li>{t}</li>)}
-  </ul>
   <p class="note">
-    這一整條流程都在機關的電子公文系統裡走。近年各縣市導入的 AI 工具接的是前面擬稿那一段，
-    沒有一套去動這幾關 —— 現況與行政院訂的界線在<a href={`${base}ai-official-document/`}>AI 寫公文現在做到哪</a>。
+    這一整條流程都在機關的電子公文系統裡走。各縣市導入的 AI 工具接的是前面擬稿那一段，
+    沒有一套去動這幾關；現況與行政院訂的界線在<a href={`${base}ai-official-document/`}>AI 寫公文現在做到哪</a>。
   </p>
 
   <h2 id={S.quality.id}>{S.quality.label}</h2>
-  <p>公文程式條例第 8 條要求「簡、淺、明、確」，手冊把它拆成七項作業要求。</p>
+  <p class="basis">依據：公文程式條例第 8 條；手冊第 16 點第 1 款。</p>
+  <p>
+    公文程式條例第 8 條要求公文「簡、淺、明、確」，手冊把它拆成正確、清晰、簡明、迅速、整潔、一致、完整七項。
+    落到一份稿上，實際可以檢查的是：
+  </p>
   <ul class="rules">
-    {drafting.quality.map((t) => <li>{t}</li>)}
+    <li>主旨一讀就知道要對方做什麼（簡、明）。</li>
+    <li>沒有只有本單位懂的簡稱與術語（淺）。</li>
+    <li>日期、金額、條號都對過，准或不准寫得肯定，不留「原則同意」這種兩可的話（確）。</li>
+    <li>同一件事，這份稿的處理方式跟上次發出去的不矛盾（一致）。</li>
+    <li>該附的文件都附了，對方不必再來函索取（完整）。</li>
   </ul>
 
   <h2 id={S.examples.id}>{S.examples.label}</h2>
@@ -339,16 +349,16 @@ const faq = {
     ))}
   </ul>
   <p class="note">
-    每一則都附<a href={`${base}checks/`}>格式檢核</a>逐條結果 —— 規則有沒有被遵守，看得到。
+    每一則都附<a href={`${base}checks/`}>格式檢核</a>逐條結果。
     完整清單在<a href={`${base}cases/`}>公文範例庫</a>；
     文別怎麼挑看<a href={`${base}doc-types/`}>文別怎麼選</a>；
     空白範本在<a href={`${base}templates/`}>範本下載</a>。
-    說明段要引哪一條法規、哪些條目已經整理好，查<a href={`${base}terms/`}>用語與法規速查</a>。
+    說明段要引哪一條法規，查<a href={`${base}terms/`}>用語與法規速查</a>。
   </p>
 
   <p class="verified">
-    資料產生日期：{generated}。來源：{source.issuer}《{source.name}》{source.edition}。
-    手冊改版時重跑 <code>pnpm gen:gov-terms</code>。
+    依據：{source.issuer}{handbook}{source.edition}，<a href={source.url} rel="noopener">官方原檔</a>。
+    本頁是依手冊整理的寫法說明，條文原文以官方版本為準；本站內容怎麼產生與核對，見<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
   </p>
 </ArticlePage>
 
@@ -361,18 +371,33 @@ const faq = {
   .seg {
     margin-block: 2rem;
   }
-  blockquote {
-    margin: 0.75rem 0 0;
+  .basis {
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+  .eg {
     padding: 0.75rem 1rem;
     border-inline-start: 3px solid var(--color-primary);
     background: var(--color-bg-light);
-    color: var(--color-ink-soft);
     font-size: var(--text-sm);
-    line-height: 2;
   }
   .rules li {
     margin-block: 0.75rem;
     line-height: 1.9;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
+  }
+  th,
+  td {
+    text-align: start;
+    vertical-align: top;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+    line-height: 1.8;
   }
   .examples {
     list-style: none;

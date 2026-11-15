@@ -8,9 +8,11 @@
  * 同時本站原本一個字都沒提「智慧公文」「公文 AI 助理」這些市場叫法，
  * `/product/` 講的是自己的功能，回答不了「這件事現在到哪了、可不可以做」。
  *
- * 規範那一節的十點逐字取自 src/data/ai-guidance.json（由 scripts/fetch-ai-guidance.py
- * 解析行政院官方 PDF 產生）。**不要在這頁手寫條文**——網路轉述常把十點濃縮成三五條，
- * 第四點那個「但封閉式地端部署…」的但書尤其常被吃掉，而它正是機關導入的分野。
+ * 規範那一節原本把參考指引十點逐字照錄（src/data/ai-guidance.json，由
+ * scripts/fetch-ai-guidance.py 解析行政院官方 PDF 產生）。2026-11-15 改成逐點白話
+ * （docs/decisions/2026-11-15-index-scope.md：照抄比例過高）；只有第四點的但書
+ * 仍從 JSON 逐字引用 —— 網路轉述最常吃掉的就是那一句，而它正是機關導入的分野。
+ * **不要在這頁手寫條文原文**，要引就從 JSON 取。
  *
  * 各機關與廠商的事實一律標出處，且只寫查得到的：功能名稱、時間、規模。
  * 不比較優劣、不評價他家產品——這頁的用途是回答「這件事現在到哪了」。
@@ -33,6 +35,24 @@ const { _source: source, points } = guidance;
 /** 人工智慧基本法（2026-01-14 公布施行）。條文取 src/data/laws.json，不要手寫。 */
 const AI_ACT = laws.laws.H0160093.articles;
 const actArt = (no) => AI_ACT[no].text;
+
+/** 參考指引逐點白話。原文在 ai-guidance.json；這裡只寫「管什麼、對承辦的意思」。 */
+const POINT_NOTES = {
+  一: ['目的', '說明這份指引要兼顧行政效率與國安、資安、人權、隱私、倫理及法律風險。'],
+  二: ['最終判斷在人', '產出只是參考，判斷由承辦做，AI 不能取代承辦自己的思考。'],
+  三: ['機密文書禁用', '機密文書（手冊所定的國家機密與一般公務機密文書）由承辦親自寫，整份不能用生成式 AI。'],
+  四: ['不得輸入應保密資訊與個資', '應保密、個人及未經同意公開的資訊不能提供給生成式 AI，也不能拿這類問題去問。但書見下方原文。'],
+  五: ['不能直接當決策依據', '機關不能完全相信產出，未經確認的內容不得直接作成行政行為，也不能當公務決策的唯一依據。'],
+  六: ['適當揭露', '用生成式 AI 當業務或服務輔助工具時，要適當揭露。'],
+  七: ['遵守相關法規並可訂內規', '要守資安、個資、著作權等規定，留意侵害智慧財產權與人格權；機關得自訂使用規範或內控措施。'],
+  八: ['採購的得標廠商也要遵守', '機關採購時要求得標者注意本指引，並遵守機關依第七點訂的規範。'],
+  九: ['準用對象', '公營事業、公立學校、行政法人與政府捐助的財團法人得準用。'],
+  十: ['其他機關參照', '行政院以外的機關（例如地方或其他院）得參照訂定自己的規範。'],
+};
+const point4 = points.find((p) => p.no === '四')?.text ?? '';
+const BUT = point4.indexOf('但');
+if (BUT < 0) throw new Error('ai-guidance.json 第四點找不到但書，指引可能改版了，先重核本頁第四節');
+const point4Proviso = point4.slice(BUT);
 
 /** 已公開的導入案例。每一則都要有出處，欄位只填新聞稿或官方稿寫得出來的東西。 */
 const DEPLOYMENTS = [
@@ -76,7 +96,7 @@ const S = {
   who: { id: 'deployments', label: '一、哪些機關已經在用' },
   what: { id: 'capabilities', label: '二、這些系統實際在做的是哪幾件事' },
   act: { id: 'ai-act', label: '三、母法：人工智慧基本法第 19 條' },
-  rules: { id: 'guidance', label: `四、行政規則：參考指引${points.length}點逐字` },
+  rules: { id: 'guidance', label: `四、行政規則：參考指引${points.length}點各管什麼` },
   limits: { id: 'limits', label: '五、哪幾件事不能交給 AI' },
   diy: { id: 'diy', label: '六、機關還沒導入，承辦自己能做什麼' },
 };
@@ -84,7 +104,7 @@ const S = {
 const description =
   '雲林縣府與鴻海的「公文大腦」、臺北市府 CiviClaw、叡揚公文 AI 助理各自做到哪，'
   + '這類系統實際涵蓋的是草擬、檢核、格式提醒與知識查詢；'
-  + `並附人工智慧基本法第 19 條與行政院使用生成式 AI 參考指引${points.length}點逐字，`
+  + `並逐點說明人工智慧基本法第 19 條與行政院使用生成式 AI 參考指引${points.length}點，`
   + '說明機密文書與個資的界線。';
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
@@ -239,14 +259,23 @@ const faq = faqPage(faqPairs);
   <h2 id={S.rules.id}>{S.rules.label}</h2>
   <p>
     {source.issuer}《{source.name}》{source.promulgated}，共 {points.length} 點。
-    以下逐字照錄，未經濃縮 —— 網路上的轉述常把第四點的但書吃掉，而那個但書正是機關導入與
-    承辦自己上網用之間的分野。
+    下表逐點講它管什麼、對承辦的意思；原文請看官方版本。
+    網路上的轉述常把第四點的但書吃掉，而那個但書正是機關導入與承辦自己上網用之間的分野，所以那一句照錄原文。
   </p>
-  <ol class="guidance">
-    {points.map((p) => (
-      <li><span class="no">{p.no}、</span>{p.text}</li>
-    ))}
-  </ol>
+  <table class="guidance">
+    <thead><tr><th>點次</th><th>管什麼</th><th>對承辦的意思</th></tr></thead>
+    <tbody>
+      {points.map((p) => (
+        <tr>
+          <td class="no">第{p.no}點</td>
+          <td>{POINT_NOTES[p.no]?.[0] ?? ''}</td>
+          <td>{POINT_NOTES[p.no]?.[1] ?? ''}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>第四點的但書原文：</p>
+  <blockquote>{point4Proviso}</blockquote>
   <p class="note">
     原文出處：<a href={source.url} rel="noopener">{source.issuer}</a>。
     資料產生日期 {guidance._generated}；指引改版時重跑 <code>pnpm gen:ai-guidance</code>。
@@ -342,20 +371,21 @@ const faq = faqPage(faqPairs);
     margin-top: 0.5rem;
   }
   .guidance {
-    list-style: none;
-    padding: 0;
-    counter-reset: none;
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
   }
-  .guidance li {
-    margin-block: 1rem;
-    padding-inline-start: 3.5rem;
-    text-indent: -3.5rem;
-    line-height: 1.9;
+  .guidance th,
+  .guidance td {
+    text-align: start;
+    vertical-align: top;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+    line-height: 1.8;
   }
   .guidance .no {
-    display: inline-block;
-    width: 3.5rem;
-    text-indent: 0;
+    white-space: nowrap;
     color: var(--color-primary);
   }
   .examples {

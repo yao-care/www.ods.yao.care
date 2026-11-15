@@ -817,3 +817,17 @@ canonical 與宣告一致、robots／抓取全正常；GSC 每日曝光 09-28～
   GitHub Pages 沒有伺服器端 301，舊網址用 Astro `redirects` 產的轉址頁（meta refresh 0 秒＋canonical＋noindex）；
   `check:inlinks`／`check:og` 會跳過這種轉址頁。
 - 重新開放的條件寫在 seo-ops `playbooks/ods.yao.care.md` 的 strategy 區塊。
+
+**2026-11-15 用戶拍板「原地收斂＋補強」：收錄改成白名單**（決定紀錄與逐頁理由：`docs/decisions/2026-11-15-index-scope.md`）。
+- `src/data/indexing.js` 的 `INDEXED_PATHS` 是唯一收錄清單，**不在清單上的頁一律 `noindex, follow`、不進 sitemap**
+  （上面 10-04 那條「民間書件明細＋/wills/」的黑名單已被這份白名單涵蓋）。**新增頁面預設就是 noindex**；
+  要加進白名單是範圍變更，先問用戶。`pnpm check:index-scope`（build 內）擋白名單打錯字、帶 noindex 或與 sitemap 不一致。
+  現在收錄哪些頁：`curl -s https://www.ods.yao.care/sitemap-0.xml | grep -o '<loc>[^<]*'`。
+- **一次性收斂，做完就停：之後不要再批次改這個站的內容或收錄範圍**，等 Google 重新評估。
+- `/writing/`、`/ai-official-document/` 的參考指引一節、`/receipt/` 的條文段已改寫成實務說明＋點次，
+  **不要再把 `gov-terms.json`／`ai-guidance.json`／`voucher-rule.json` 的條文整份灌回頁面**（照抄比例過高是被降級的推測原因之一）。
+  上面「官方條文一律抓取產生」那節仍成立：要引原文就從 JSON 取，只是只引必要的那一句。
+- `/about-content/`（這些內容怎麼產生）從頁尾連入，寫的是實情：AI 起草、程式核對了什麼、**目前沒有具名法律審稿**。
+  有真人審稿之前，那一節不要改寫成有。
+- 作者／審稿人資料在 `src/data/editorial.js`（`Byline.astro` 顯示、BaseLayout 補 JSON-LD），**空值不顯示，目前刻意全空**。
+  只能填用戶提供、真實存在、同意具名的人；**不得捏造姓名、頭銜或證照**。

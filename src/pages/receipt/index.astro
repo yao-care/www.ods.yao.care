@@ -10,7 +10,8 @@
  * 實搜「領據」的 SERP 前排是桃園市府、新北社會局、台南文化局、高雄市府附件、
  * 雲科大、台北大學的 PDF／DOC 附件頁 —— 跟公文那一群同一個型態（各機關各自轉述）。
  * 本頁的差別在於**直接引通案上位規定**：那些機關版本都是從《政府支出憑證處理要點》
- * 第四點來的，站上把條文逐字放出來，比轉述可靠。
+ * 第四點來的。2026-11-15 起不再整點照錄條文（照抄比例過高，見
+ * docs/decisions/2026-11-15-index-scope.md），改成逐款對照實務填法＋標點次，只引第十三點第一句。
  *
  * 條文取自 src/data/voucher-rule.json（scripts/fetch-voucher-rule.py 解析官方彙編本產生），
  * **不要在這頁手寫條文**。
@@ -27,9 +28,10 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 
 const src = voucher._source;
 const pointOf = (no) => voucher.points.find((p) => p.no === no);
-const receiptPoint = pointOf('四');
-const invoicePoint = pointOf('五');
 const uppercasePoint = pointOf('十三');
+// 2026-11-15：條文不再整點照錄（照抄比例過高，見 docs/decisions/2026-11-15-index-scope.md），
+// 只引第十三點第一句；第四、五點改為頁面自己的說明＋點次。
+const uppercaseFirst = uppercasePoint.text.slice(0, uppercasePoint.text.indexOf('。') + 1);
 
 /**
  * 第四點五款的白話對照走 src/data/receipt.js —— 那一份同時餵給可下載的領據 Word，
@@ -66,7 +68,7 @@ const MISTAKES = [
 
 const S = {
   download: { id: 'download', label: '一、領據範本下載（Word）' },
-  fields: { id: 'fields', label: '二、領據要記哪幾件事（條文原文＋白話）' },
+  fields: { id: 'fields', label: '二、領據要記哪幾件事（第四點逐款對照）' },
   uppercase: { id: 'uppercase', label: '三、金額為什麼一定要國字大寫' },
   confusions: { id: 'confusions', label: '四、領據、收據、統一發票怎麼分' },
   mistakes: { id: 'mistakes', label: `五、最常被退的 ${MISTAKES.length} 個地方` },
@@ -174,8 +176,10 @@ const faq = {
   </p>
 
   <h2 id={S.fields.id}>{S.fields.label}</h2>
-  <blockquote>{receiptPoint.text}</blockquote>
-  <p>白話對照：</p>
+  <p>
+    通案規定在《{src.name}》第四點第一項：收據由受領人或代領人簽名，並記明下表這幾款。
+    同一事由付給很多人時，依第二項可以改編受領人清冊、最後結記總數。逐款對照實務上怎麼填：
+  </p>
   <table>
     <thead><tr><th>條文欄位</th><th>實務上填什麼</th><th>例</th></tr></thead>
     <tbody>
@@ -195,8 +199,14 @@ const faq = {
   </p>
 
   <h2 id={S.uppercase.id}>{S.uppercase.label}</h2>
-  <p>因為那是規定，不是慣例。同一份要點第十三點：</p>
-  <blockquote>{uppercasePoint.text}</blockquote>
+  <p>
+    因為那是規定，不是慣例。同一份要點第十三點的第一句：
+  </p>
+  <blockquote>{uppercaseFirst}</blockquote>
+  <p>
+    例外只有三種：機器作業、國外憑證無法用大寫，以及機關衡酌有佐證資料可證明金額正確。
+    寫錯了不能自己塗改，要由原出具者劃線註銷更正，並在更正處簽名；統一發票寫錯則要另開一張。
+  </p>
   <p>
     換算與對照表在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
     最常打錯的是三的大寫要用「參」，輸入法裡另一個筆畫相近的字是簡化字形，會被退。
@@ -209,8 +219,10 @@ const faq = {
       <p>{c.a}</p>
     </section>
   ))}
-  <p class="note">統一發票與普通收據那一組的條文原文：</p>
-  <blockquote>{invoicePoint.text}</blockquote>
+  <p class="note">
+    統一發票與普通收據的應記載事項在同一份要點第五點：營業人名稱與統一編號、品名及總價、開立日期、
+    機關名稱或統一編號；品名只有代號或外文時，經手人要加註中文品名。
+  </p>
 
   <h2 id={S.mistakes.id}>{S.mistakes.label}</h2>
   <ul class="rules">
@@ -235,7 +247,7 @@ const faq = {
   </p>
 
   <p class="verified">
-    條文逐字取自 {src.issuer}《{src.name}》{src.edition}（資料產生日期 {voucher._generated}）。
+    依據 {src.issuer}《{src.name}》{src.edition}（引用條文的資料產生日期 {voucher._generated}）。
     正式出處：<a href={src.url} rel="noopener">{src.issuer}法規系統</a>；
     該頁對本主機回 403，條文取自<a href={src.file} rel="noopener nofollow">同版彙編本</a>。
     要點改版時重跑 <code>pnpm gen:voucher-rule</code>。

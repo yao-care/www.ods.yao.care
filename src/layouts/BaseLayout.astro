@@ -5,6 +5,7 @@ import '../styles/global.css';
 import Analytics from '../components/Analytics.astro';
 import { ORG_SAME_AS } from '../site.config.js';
 import ogManifest from '../data/og.json';
+import { creditsFor, personNode } from '../data/editorial.js';
 
 interface Props {
   title: string;
@@ -37,12 +38,20 @@ const ogImage = new URL(`${base}${ogEntry.file}`, Astro.site).href;
  * 逐一加等於開十幾個會漂移的點；而且圖是 BaseLayout 決定的，決定權跟寫入權放同一處。
  */
 const IMAGEABLE = new Set(['Article', 'CollectionPage', 'ContactPage', 'WebPage']);
+// 具名作者／審稿人（src/data/editorial.js）。目前全部留空，空的時候這裡什麼都不加，
+// 頁面原本的 Organization 作者照舊；有真人資料時才覆寫成 Person。
+const credits = creditsFor(Astro.url.pathname);
 const withImage = (schema) => {
   if (!schema || typeof schema !== 'object') return schema;
   const nodes = Array.isArray(schema['@graph']) ? schema['@graph'] : [schema];
   for (const node of nodes) {
     if (IMAGEABLE.has(node?.['@type']) && !node.image) {
       node.image = { '@type': 'ImageObject', url: ogImage, width: 1200, height: 630 };
+    }
+    if (IMAGEABLE.has(node?.['@type'])) {
+      if (credits.author) node.author = personNode(credits.author);
+      if (credits.reviewer) node.reviewedBy = personNode(credits.reviewer);
+      if (credits.reviewedAt) node.lastReviewed = credits.reviewedAt;
     }
   }
   return schema;

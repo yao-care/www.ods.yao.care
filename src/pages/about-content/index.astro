@@ -1,0 +1,205 @@
+---
+/**
+ * 這些內容怎麼產生（2026-11-15，用戶拍板「原地收斂＋補強」時加的說明頁）。
+ *
+ * 寫的是實際流程，不是理想流程：哪些是 AI 起草、程式核對了什麼、沒核對什麼。
+ * 「目前沒有具名的法律專業人員逐頁審稿」那一節是實情，有真人審稿之前不要拿掉或改寫成有。
+ * 有了審稿人之後，資料填在 src/data/editorial.js，並同步改本頁第四節。
+ *
+ * 來源清單直接讀各資料檔的 _source，不手抄機關名與版次。
+ */
+import ArticlePage from '../../layouts/ArticlePage.astro';
+import PageToc from '../../components/PageToc.astro';
+import { ORGANIZATION, breadcrumb, faqPage } from '../../data/schema.js';
+import terms from '../../data/gov-terms.json';
+import guidance from '../../data/ai-guidance.json';
+import voucher from '../../data/voucher-rule.json';
+import travel from '../../data/travel-rule.json';
+import laws from '../../data/laws.json';
+
+const base = import.meta.env.BASE_URL.endsWith('/')
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+
+const SOURCES = [
+  { label: `${terms._source.issuer}《${terms._source.name}》${terms._source.edition}`, url: terms._source.url, use: '函、簽、公告的結構，用語、擬稿、核稿到判行的規定' },
+  { label: '國家發展委員會檔案管理局「政府文書格式參考規範」', url: 'https://www.archives.gov.tw/', use: 'Word 檔的字級、行距、縮排與邊界（從官方 ODT 原檔量出來）' },
+  { label: `${guidance._source.issuer}《${guidance._source.name}》${guidance._source.promulgated}`, url: guidance._source.url, use: '機關使用生成式 AI 的界線' },
+  { label: `${voucher._source.issuer}《${voucher._source.name}》${voucher._source.edition}`, url: voucher._source.url, use: '領據應記載事項、金額大寫' },
+  { label: `${travel._source.issuer}《${travel._source.name}》${travel._source.edition}`, url: travel._source.url, use: '出差旅費的數額與報支規定' },
+  { label: `全國法規資料庫：${Object.values(laws.laws).map((l) => l.name).join('、')}等`, url: 'https://law.moj.gov.tw/', use: '民間書件、民眾書件與 AI 法規引用的條文' },
+];
+
+const S = {
+  drafted: { id: 'drafted', label: '一、哪些部分是 AI 起草的' },
+  checked: { id: 'checked', label: '二、上線前程式核對了什麼' },
+  sources: { id: 'sources', label: '三、依據哪些官方規定' },
+  limits: { id: 'limits', label: '四、目前沒有做到的' },
+  corrections: { id: 'corrections', label: '五、發現錯誤怎麼通知我們' },
+};
+
+const description =
+  '本站的公文範例與說明文字怎麼產生：哪些由 AI 起草、法規條文如何從官方來源抓取與核對、'
+  + '依據哪些規定、目前沒有做到的部分，以及更正管道。';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: '這些內容怎麼產生',
+      description,
+      publisher: ORGANIZATION,
+      inLanguage: 'zh-Hant-TW',
+    },
+    breadcrumb([['這些內容怎麼產生', pageUrl]]),
+  ],
+};
+
+const faq = faqPage([
+  [
+    '本站的公文範例是 AI 寫的嗎？',
+    '是。範例全文由本服務的公文 AI 產出，再跑同一套逐條格式檢核，檢核沒有全部通過的不放上網站。範例裡的機關、人名、地址與案號都是虛構的。',
+  ],
+  [
+    '站上引用的法規條文可靠嗎？',
+    '條文不手打，由程式從官方來源抓取；全國法規資料庫的條文會另外比對沿革，已公布但還沒施行的修正會和現行版本分開標示。抓取之後仍可能因法規修正而過期，以官方最新公布為準。',
+  ],
+  [
+    '本站內容可以當作法律意見嗎？',
+    '不行。本站講的是格式與一般規定，沒有針對個案。涉及和解、借貸、離婚、遺囑這類權利義務的事，請洽律師、法律扶助基金會或鄉鎮市區調解委員會。',
+  ],
+  [
+    '發現錯誤要找誰？',
+    '寄信到 service@yao.care，寫明網址、哪一段，以及你依據的條文或官方文件。',
+  ],
+]);
+---
+
+<ArticlePage
+  schemas={[schema, faq]}
+  title="這些內容怎麼產生｜公文 AI"
+  description={description}
+  heading="這些內容怎麼產生"
+  lead="本站的範例與說明文字大多由 AI 起草。這頁講清楚哪些是 AI 寫的、上線前用程式核對了什麼、依據哪些規定，以及還沒做到的地方。"
+>
+  <PageToc items={Object.values(S)} />
+
+  <h2 id={S.drafted.id}>{S.drafted.label}</h2>
+  <ul>
+    <li>
+      <strong>公文範例與書件範例的全文</strong>：由本服務的公文 AI 產出，也就是使用者實際會用到的同一套系統。
+      產出後跑同一套<a href={`${base}checks/`}>逐條格式檢核</a>，檢核沒有全部通過的範例不放上網站。
+      範例中的機關名稱、人名、地址與案號都是虛構的，不對應任何真實個案。
+    </li>
+    <li>
+      <strong>各頁的說明、常見問題與注意事項</strong>：以 AI 協助起草，寫作時對照下面第三節的官方原文。
+    </li>
+    <li>
+      <strong>法規條文、手冊規定與數額</strong>：不是 AI 寫的，也不是人工抄的，由程式從官方來源抓取後原樣引用。
+    </li>
+  </ul>
+
+  <h2 id={S.checked.id}>{S.checked.label}</h2>
+  <ul>
+    <li>
+      <strong>條文是抓的，不是打的。</strong>每一份規定各有一支抓取程式，解析官方 PDF 或全國法規資料庫，
+      抓到的版本字串不對就中止，不會安靜地產出舊條文。
+    </li>
+    <li>
+      <strong>已公布但還沒施行的條文分開標。</strong>全國法規資料庫顯示的是最新公布的條文，不一定是現在有效的。
+      程式會查沿革，遇到延後施行而施行日未到的條號，改抓現行版本，兩版並列。
+    </li>
+    <li>
+      <strong>補充內容的引用有固定格式。</strong>法條連結只收全國法規資料庫的單條頁面；
+      引用法院裁判必須附司法院裁判書查詢的連結。另有一支程式會實際打開每條連結，
+      核對條號，並確認引文逐字出現在條文裡。
+    </li>
+    <li>
+      <strong>Word 檔的版面數值是量出來的。</strong>字級、行距、縮排與邊界取自檔案管理局官方範例原檔，
+      不憑印象設定。
+    </li>
+    <li>
+      <strong>其他每次建置都跑的檢查</strong>：簡體字、金額國字大寫換算的邊界案例、
+      頁面上的錨點與站內連結。
+    </li>
+  </ul>
+
+  <h2 id={S.sources.id}>{S.sources.label}</h2>
+  <table>
+    <thead><tr><th>來源</th><th>用在哪裡</th></tr></thead>
+    <tbody>
+      {SOURCES.map((s) => (
+        <tr>
+          <td><a href={s.url} rel="noopener">{s.label}</a></td>
+          <td>{s.use}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="note">
+    抓取的日期寫在各頁頁尾。規定改版之後我們重新抓取；在那之前，請以官方最新公布的版本為準。
+  </p>
+
+  <h2 id={S.limits.id}>{S.limits.label}</h2>
+  <ul>
+    <li>
+      <strong>目前沒有具名的法律專業人員逐頁審稿。</strong>上面那些核對擋得住抄錯條文、引錯版本，
+      擋不住「條文對、但套到你的情況不對」。
+    </li>
+    <li>
+      <strong>本站內容不是法律意見。</strong>講的是格式與一般規定，沒有看過你的個案。
+      和解、借貸、離婚、遺囑這類會影響權利義務的事，請洽律師、法律扶助基金會，
+      或先到鄉鎮市區調解委員會。
+    </li>
+    <li>
+      <strong>有些東西刻意不產出。</strong>遺囑（自書遺囑必須親筆，列印的範本簽了名也不會變成自書遺囑）、
+      本票的填好版本、中華郵政存證信函用紙，都只講規定、不給可以直接簽的檔。
+    </li>
+    <li>
+      <strong>機關有自己的表格時，以機關的為準。</strong>本站範例是通案寫法，核定函或機關另有規定時照那一份。
+    </li>
+  </ul>
+
+  <h2 id={S.corrections.id}>{S.corrections.label}</h2>
+  <p>
+    寄信到 <a href="mailto:service@yao.care">service@yao.care</a>，請寫明：
+  </p>
+  <ol>
+    <li>哪一頁（網址）、哪一段；</li>
+    <li>你認為哪裡錯；</li>
+    <li>依據的條文、函釋或官方文件（有的話附連結）。</li>
+  </ol>
+  <p>
+    我們會對照官方原文確認，確定有誤就改正頁面。更正會反映在該頁的更新日期上。
+  </p>
+
+  <p class="note">
+    服務本身怎麼處理你的稿件（去識別化、資料隔離、稽核軌跡）是另一件事，寫在<a href={`${base}security/`}>資料處理方式</a>。
+  </p>
+</ArticlePage>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-block: 1.5rem;
+  }
+  th,
+  td {
+    text-align: start;
+    vertical-align: top;
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: var(--text-sm);
+    line-height: 1.8;
+  }
+  .note {
+    font-size: var(--text-sm);
+    color: var(--color-ink-soft);
+  }
+</style>

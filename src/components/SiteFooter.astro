@@ -1,5 +1,6 @@
 ---
 import { SERVICE_LINKS } from '../site.config.js';
+import Byline from './Byline.astro';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -8,6 +9,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
 
 <footer>
   <div class="inner">
+    <Byline />
     <p class="disclaimer">
       本站所有公文範例的機關名稱、人名、地址與案號皆為虛構，僅供格式參考，不對應任何真實個案。
     </p>
@@ -17,6 +19,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
       <a href={`${base}private-documents/`}>民間書件</a>
       <a href={`${base}wills/`}>遺囑</a>
       <a href={`${base}security/`}>資料處理方式</a>
+      <a href={`${base}about-content/`}>這些內容怎麼產生</a>
       <a {...SERVICE_LINKS.agencyApply('footer_apply')}>申請試用</a>
       <a {...SERVICE_LINKS.selfRegister('footer_self_register')}>自助註冊</a>
     </nav>

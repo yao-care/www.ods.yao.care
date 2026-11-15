@@ -1,26 +1,45 @@
 /**
- * 收錄範圍的單一真實來源（2026-10-04 用戶拍板）。astro.config.mjs（sitemap、轉址）與
- * BaseLayout（robots meta）都讀這一份，不要在別處另列清單。
+ * 收錄範圍的單一真實來源。astro.config.mjs（sitemap、轉址）與 BaseLayout（robots meta）
+ * 都讀這一份，不要在別處另列清單。
  *
- * 為什麼縮範圍：2026-10-01 起全站 66/66 變成 Crawled - currently not indexed（首頁也是），
- * 技術面全數正常、期間沒有部署，與 Google 9 月 spam update 重疊，判定為全站層級的品質降級。
- * 用戶查過 GSC：人工判決處罰、安全性問題都是「未偵測到任何問題」。處置是把離公文主體最遠、
- * 法律風險最高的民間書件與遺囑先退出索引，並把內容相近的三組配對頁合併。
+ * 2026-11-15 起改成「白名單」：只有 INDEXED_PATHS 裡的頁收錄並進 sitemap，其餘一律
+ * `noindex, follow`、不進 sitemap，網址與站內連結照舊。挑選清單與理由見
+ * docs/decisions/2026-11-15-index-scope.md（用戶拍板「原地收斂＋補強」，一次性，做完就停）。
  *
- * - NOINDEX：頁面照常存在、站內照常連，`<meta name="robots" content="noindex, follow">`，
- *   不進 sitemap。robots.txt 絕不能擋這些路徑 —— Google 要爬得到才看得見 noindex。
+ * 前一版（2026-10-04）是黑名單：民間書件明細頁與 /wills/ 退出索引、三組相近頁合併。
+ * 合併轉址（REDIRECTS）照舊保留。
+ *
+ * - noindex 的頁：`<meta name="robots" content="noindex, follow">`，不進 sitemap。
+ *   robots.txt 絕不能擋這些路徑 —— Google 要爬得到才看得見 noindex。
  * - 合併：被併的網址在 GitHub Pages 上沒有伺服器端 301，改用 Astro `redirects` 產出的
  *   轉址頁（meta refresh 0 秒＋canonical 指向主頁＋noindex），也不進 sitemap。
  *
- * 重新開放的條件寫在 seo-ops playbooks/ods.yao.care.md 的 strategy 區塊。
+ * ⚠️ 新增頁面預設就是 noindex。要讓它收錄得改這份白名單，那是要用戶拍板的範圍變更，
+ *    不是順手的事；重新開放的條件寫在 seo-ops playbooks/ods.yao.care.md 的 strategy 區塊。
  */
 import { CASES } from './cases.js';
 import { PRIVATE_DOCS } from './private-docs.js';
 
-/** 退出索引的路徑（含頭尾斜線）。民間書件入口頁 /private-documents/ 本身保留收錄，讓使用者從搜尋進得來。 */
-export const NOINDEX_PATHS = new Set([
-  ...PRIVATE_DOCS.filter((d) => !d.mergedInto).map((d) => `/private-documents/${d.slug}/`),
-  '/wills/',
+/** 收錄的頁（含頭尾斜線）。理由逐頁寫在 docs/decisions/2026-11-15-index-scope.md。 */
+export const INDEXED_PATHS = new Set([
+  '/',
+  '/templates/',
+  '/apply/',
+  '/product/',
+  '/about-content/',
+  '/cases/',
+  '/numbers/',
+  '/receipt/',
+  '/writing/',
+  '/ai-official-document/',
+  '/doc-types/',
+  '/checks/',
+  '/security/',
+  '/citizens/which-route/',
+  '/cases/meeting-notice/',
+  '/cases/asset-disposal-sign/',
+  '/cases/merit-award-sign/',
+  '/cases/activity-plan-sign/',
 ]);
 
 /** 被併掉的網址 → 主頁段落。 */
@@ -33,9 +52,6 @@ export const REDIRECTS = Object.fromEntries([
 ]);
 
 const norm = (p) => (p.endsWith('/') ? p : `${p}/`);
-export const isNoindex = (pathname) => NOINDEX_PATHS.has(norm(pathname));
-/** sitemap 用：退出索引的與被轉址的都不列。 */
-export const inSitemap = (url) => {
-  const p = norm(new URL(url).pathname);
-  return !NOINDEX_PATHS.has(p) && !Object.keys(REDIRECTS).some((r) => norm(r) === p);
-};
+export const isNoindex = (pathname) => !INDEXED_PATHS.has(norm(pathname));
+/** sitemap 用：只列白名單；被轉址的網址不會在白名單裡。 */
+export const inSitemap = (url) => INDEXED_PATHS.has(norm(new URL(url).pathname));

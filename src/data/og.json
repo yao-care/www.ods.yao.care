@@ -3,6 +3,10 @@
     "file": "og/home.png",
     "title": "公文 AI｜機關公文、民眾書件與存證信函"
   },
+  "/about-content/": {
+    "file": "og/about-content.png",
+    "title": "這些內容怎麼產生｜公文 AI"
+  },
   "/ai-official-document/": {
     "file": "og/ai-official-document.png",
     "title": "AI 寫公文：公文大腦等機關導入現況與生成式 AI 規範"

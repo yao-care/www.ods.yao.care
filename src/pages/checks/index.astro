@@ -7,6 +7,7 @@ import noticeSample from '../../data/scenarios/notice.json';
 import { LISTED_PRIVATE_DOCS as PRIVATE_DOCS } from '../../data/private-docs.js';
 import { CITIZEN_EXAMPLES } from '../../data/citizen-examples.js';
 import downloads from '../../data/downloads.json';
+import { CHECK_CRITERIA } from '../../data/check-criteria.js';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -38,7 +39,7 @@ const GROUPS = [
     id: 'wording',
     name: '用字與格式',
     ids: ['roc_year', 'currency_format', 'no_colloquial', 'no_simplified', 'fullwidth_punctuation', 'no_extra_blank'],
-    why: '民國紀年、國字大寫金額、全形標點、無簡體字 —— 這幾條機器抓比人快。',
+    why: '民國紀年、金額寫法、全形標點、無簡體字 —— 這幾條機器抓比人快。',
   },
   {
     id: 'receiver',
@@ -189,6 +190,8 @@ const faq = {
     用字與稱謂語查<a href={`${base}usage/`}>公文用語表</a>，
     命中的是哪一條法規查<a href={`${base}terms/`}>用語與法規速查</a>。
     下面「文別與段落」那組檢核標記出來的，多半是文別選錯——先看<a href={`${base}doc-types/`}>文別怎麼選</a>。
+    站上每一則範例上線前都跑過這一組，檢核沒全過的不放；範例怎麼產生、還有哪些沒核對到，
+    寫在<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
   </p>
   <PageToc items={Object.values(S)} />
 
@@ -198,12 +201,13 @@ const faq = {
       <p>{g.why}</p>
       <table>
         <thead>
-          <tr><th>檢核項目</th><th>等級</th></tr>
+          <tr><th>檢核項目</th><th>什麼情況會被標記</th><th>等級</th></tr>
         </thead>
         <tbody>
           {g.items.map((c) => (
             <tr>
               <td>{c.title}</td>
+              <td class="rule">{CHECK_CRITERIA[c.id] ?? '—'}</td>
               <td class={c.severity === 'critical' ? 'critical' : 'warn'}>
                 {c.severity === 'critical' ? '不通過不得送簽' : '提醒'}
               </td>

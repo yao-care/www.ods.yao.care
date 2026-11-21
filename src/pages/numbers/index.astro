@@ -45,11 +45,12 @@ const S = {
   quick: { id: 'examples', label: '金額範例：先看三個' },
   convert: { id: 'convert', label: '一、換算' },
   table: { id: 'table', label: '二、國字大寫對照表' },
-  download: { id: 'download', label: '三、對照表下載（Word）' },
-  carry: { id: 'carry', label: '四、進位與補零：容易寫錯的幾個' },
-  when: { id: 'when', label: '五、公文什麼時候用大寫、什麼時候用阿拉伯數字' },
-  voucher: { id: 'voucher', label: '六、核銷憑證為什麼一定要大寫' },
-  mistakes: { id: 'mistakes', label: '七、最常見的錯：三的大寫是「參」' },
+  lower: { id: 'lower', label: '三、國字與國字大寫：「國字三」是哪一個' },
+  download: { id: 'download', label: '四、對照表下載（Word）' },
+  carry: { id: 'carry', label: '五、進位與補零：容易寫錯的幾個' },
+  when: { id: 'when', label: '六、公文什麼時候用大寫、什麼時候用阿拉伯數字' },
+  voucher: { id: 'voucher', label: '七、核銷憑證為什麼一定要大寫' },
+  mistakes: { id: 'mistakes', label: '八、最常見的錯：三的大寫是「參」' },
 };
 
 // 頁首的三個金額範例（2026-10-02）：查「數字大寫範例」的人要的是看一眼就懂的寫法，
@@ -60,6 +61,18 @@ const quickExamples = [
   [10500, '中間有零，補一個「零」'],
   [12345, '每一位都有數字，由大到小逐位讀出'],
 ].map(([n, why]) => ({ n, why, currency: toCurrency(n).text }));
+
+// 「國字三」「國字數字」「二國字」這類查詢（2026-11 GSC）：查的人不一定要大寫，
+// 很多是要一般國字（一二三）。這張表把兩種並排；大寫欄一樣由 toUppercase 算，不手打。
+const LOWER = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const lowerRows = [
+  ...LOWER.map((lower, i) => ({ n: i, lower })),
+  { n: 10, lower: '十' },
+  { n: 20, lower: '二十' },
+  { n: 100, lower: '一百' },
+  { n: 1000, lower: '一千' },
+  { n: 10000, lower: '一萬' },
+].map((r) => ({ ...r, upper: toUppercase(r.n).text }));
 
 const sheetFiles = downloads.extras.filter((x) => x.page === 'numbers/');
 
@@ -75,7 +88,7 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 const faqPairs = [
   [
     '1到10的國字大寫怎麼寫？',
-    '1壹、2貳、3參、4肆、5伍、6陸、7柒、8捌、9玖、10拾。位數超過十以後接佰仟萬億，'
+    '1壹、2貳、3參、4肆、5伍、6陸、7柒、8捌、9玖，10寫「壹拾」（位數單位是拾，前面的壹不省）。位數超過十以後接佰仟萬億，'
       + '例如486,320要寫「肆拾捌萬陸仟參佰貳拾」。',
   ],
   [
@@ -169,7 +182,7 @@ const faq = {
     </tbody>
   </table>
   <p class="note">
-    更多進位與補零的寫法在<a href={`#${S.carry.id}`}>第四節</a>，輸入任意數字馬上換算在下一節。
+    更多進位與補零的寫法在<a href={`#${S.carry.id}`}>第五節</a>，輸入任意數字馬上換算在下一節。
   </p>
 
   <h2 id={S.convert.id}>{S.convert.label}</h2>
@@ -218,6 +231,39 @@ const faq = {
     位數只有拾、佰、仟、萬、億這幾個，沒有「十」「百」「千」的寫法 ——
     大寫的用意就是讓字劃多到難以加筆竄改。
   </p>
+
+  <h2 id={S.lower.id}>{S.lower.label}</h2>
+  <p>
+    「國字三」有兩個答案。一般文章裡的國字是「三」，金額要防竄改時用的國字大寫是「參」。
+    查「國字數字」「二國字」的人，多半要的是左邊那一欄；寫核銷憑證、領據的金額，用的是右邊那一欄。
+  </p>
+  <table>
+    <thead><tr><th>阿拉伯數字</th><th>國字（一般寫法）</th><th>國字大寫（金額）</th></tr></thead>
+    <tbody>
+      {lowerRows.map((r) => (
+        <tr>
+          <td>{r.n.toLocaleString('en-US')}</td>
+          <td class="upper">{r.lower}</td>
+          <td class="upper">{r.upper}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="rules">
+    <li>
+      <strong>十要寫成「壹拾」。</strong>位數單位是「拾」，但金額裡單獨的十前面要補「壹」：
+      只寫「拾元」，前面就留了加一個「貳」的空間。10 寫「壹拾」、100,000 寫「壹拾萬」，
+      本頁的換算也照這個寫法。
+    </li>
+    <li>
+      <strong>零的一般寫法有「零」與「〇」兩種</strong>，大寫只用「零」。民國年份在公文裡用阿拉伯數字（例如 114 年），
+      不必寫成國字，判斷方法在<a href={`#${S.when.id}`}>第六節</a>。
+    </li>
+    <li>
+      <strong>一般國字不能拿來寫金額。</strong>「一」加一筆就變「二」、「三」，「十」加一筆就是「千」，
+      金額改用大寫，擋的就是這種加筆。
+    </li>
+  </ul>
 
   <h2 id={S.download.id}>{S.download.label}</h2>
   <p>

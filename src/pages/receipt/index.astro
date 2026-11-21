@@ -21,6 +21,7 @@ import PageToc from '../../components/PageToc.astro';
 import voucher from '../../data/voucher-rule.json';
 import downloads from '../../data/downloads.json';
 import { RECEIPT_FIELDS } from '../../data/receipt.js';
+import { toCurrency } from '../../data/uppercase-number.js';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -66,13 +67,25 @@ const MISTAKES = [
   '金額寫錯直接塗改。要由原出具者劃線註銷更正，並於更正處簽名證明（第十三點第二項）。',
 ];
 
+// 個人領鐘點費、出席費的那一種（2026-11-21）：GSC 上「個人領據範本」「簽領據」有人查，
+// 而下載檔與上表的例子都是團體領補助款。欄位一樣是第四點那五款，只換填法；金額只是示意。
+const PERSONAL_AMOUNT = 3000;
+const PERSONAL = [
+  ['受領事由', '114年度志工教育訓練講座鐘點費（10月20日，2小時）', '寫到哪一場、哪一天、幾小時，核銷的人才對得上簽到表與課程表'],
+  ['實收數額', toCurrency(PERSONAL_AMOUNT).text, '實際拿到的數字；有代扣稅款時，各機關表格多半另列應領、扣繳與實領'],
+  ['機關名稱', '○○鄉公所', '付錢的機關，不是講課的地點'],
+  ['受領人', '姓名＋身分證字號', '個人沒有統一編號，填身分證明文件字號'],
+  ['開立日期', '中華民國114年10月20日', '當天簽就寫當天，不要倒填'],
+];
+
 const S = {
   download: { id: 'download', label: '一、領據範本下載（Word）' },
   fields: { id: 'fields', label: '二、領據要記哪幾件事（第四點逐款對照）' },
-  uppercase: { id: 'uppercase', label: '三、金額為什麼一定要國字大寫' },
-  confusions: { id: 'confusions', label: '四、領據、收據、統一發票怎麼分' },
-  mistakes: { id: 'mistakes', label: `五、最常被退的 ${MISTAKES.length} 個地方` },
-  where: { id: 'where', label: '六、核銷還要附什麼' },
+  personal: { id: 'personal', label: '三、個人領鐘點費、出席費：同五款，填法不同' },
+  uppercase: { id: 'uppercase', label: '四、金額為什麼一定要國字大寫' },
+  confusions: { id: 'confusions', label: '五、領據、收據、統一發票怎麼分' },
+  mistakes: { id: 'mistakes', label: `六、最常被退的 ${MISTAKES.length} 個地方` },
+  where: { id: 'where', label: '七、核銷還要附什麼' },
 };
 
 /** 領據那兩份放在第一節：2026-08-20 的教訓是「使用者要的是檔案，不該先讀一段說明」。 */
@@ -152,7 +165,7 @@ const faq = {
   title="領據範本下載｜領據怎麼寫：核銷用的必要記載事項與金額大寫"
   description={description}
   heading="領據怎麼寫"
-  lead="領補助款、領鐘點費要出具的那張紙。各機關的表格長得不一樣，但要記的事情是同一組 —— 通案規定在《政府支出憑證處理要點》第四點，各校各局處的版本都是從那裡來的。"
+  lead="領據是收到機關付款的人簽名交給機關的收據，機關拿它當支出憑證辦核銷。領補助款、講座鐘點費、出席費這類不是向廠商買東西的付款，對方開不出統一發票，用的就是它。各機關的表格長得不一樣，但要記的事情是同一組 —— 通案規定在《政府支出憑證處理要點》第四點，各校各局處的版本都是從那裡來的。"
 >
   <PageToc items={Object.values(S)} />
 
@@ -196,6 +209,35 @@ const faq = {
     第六款「其他由各機關依其業務性質及實際需要增列之事項」就是各機關表格長得不一樣的原因 ——
     地址、聯絡電話、匯款帳號、扣繳稅額、印信與理事長／會計／出納章多半是這一款加上去的。
     <strong>核定函怎麼寫就怎麼附，本頁只講通案的那五款。</strong>
+  </p>
+  <p class="note">
+    第四款有一個但書常被漏看：已經留存受領人資料，或受領人本身是另一個機關的，
+    可以不記身分證明文件字號或統一編號。公所撥款給轄內國小、縣府付給鄉公所，受領人欄寫機關全銜就夠了。
+  </p>
+
+  <h2 id={S.personal.id}>{S.personal.label}</h2>
+  <p>
+    上面的例子與下載檔是團體領補助款。個人來講課、出席審查會、領獎助學金時，簽的是同一種領據，
+    欄位一樣是那五款，只是每一格的寫法不同。以鄉公所付外聘講師鐘點費為例（金額只是示意，
+    實際數額依機關的支給規定）：
+  </p>
+  <table>
+    <thead><tr><th>欄位</th><th>例</th><th>為什麼這樣寫</th></tr></thead>
+    <tbody>
+      {PERSONAL.map(([law, eg, why]) => (
+        <tr>
+          <td>{law}</td>
+          <td class="eg">{eg}</td>
+          <td class="plain">{why}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>
+    「簽領據」指的就是第四點第一項那句「應由受領人或其代領人簽名」：簽名的是收錢的人，
+    不是承辦。本人不在場時可以由代領人簽，代領要不要另附委託書、要附哪一種，看付款機關的規定。
+    同一場活動付給很多位講師或出席委員時，依第二項改用一張受領人清冊逐列簽收、最後結記總數，
+    不必每人各開一張。
   </p>
 
   <h2 id={S.uppercase.id}>{S.uppercase.label}</h2>

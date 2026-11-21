@@ -58,11 +58,24 @@ const faqPairs = [
 ];
 
 // 章節的單一真實來源；錨點由 scripts/check-anchors.mjs 守門。
+// 情境對照（2026-11-21）：原本頁上是定義與條文，讀的人還得自己把手上的事套進去。
+// 每一列的判斷只用本頁已引的條文（訴願法第 1、2、14、58 條，行政程序法第 168、173 條）推得出來，
+// 不另引其他規定。
+const CASES_BY_SITUATION = [
+  ['申請低收入戶資格，收到不通過的審查結果通知', '訴願', '審查結果是行政處分。期限是收到通知次日起三十日，訴願書遞給發通知的那個機關，不是直接寄上級。'],
+  ['送件申請補助，兩個多月沒有任何回音，也查不到規定的處理期間', '訴願（怠為處分）', '法令沒定期間時，第 2 條以受理申請之日起二個月為準；過了還不作為，可以提訴願。'],
+  ['住家旁工地天天夜間施工，吵到睡不著', '陳情', '這是請機關查處、維護權益，屬第 168 條的陳情。寫清楚時段、地點與影響，寄給主管機關。'],
+  ['對剛公布的新法規不滿', '請願或陳情', '法規不是個別處分，不能提訴願，只能向主管機關陳情，或向民意機關、主管機關請願。'],
+  ['社區活動補助審查沒過，補助要點寫了申訴管道', '依要點申訴', '期限與受理單位看那份要點怎麼寫。不確定審查結果算不算行政處分時，三十日內一併評估要不要訴願。'],
+  ['同一件事已經陳情三次，機關每次都回一樣的話', '換方法', '同一事由已經明確答覆後再陳情，依第 173 條機關可以不處理。要嘛補新的事實，要嘛看有沒有可以訴願的處分。'],
+];
+
 const S = {
   routes: { id: 'routes', label: '一、四條路的差別' },
-  definitions: { id: 'definitions', label: '二、官方定義' },
-  pitfalls: { id: 'pitfalls', label: '三、最容易踩到的兩條' },
-  other_laws: { id: 'other-laws', label: '四、其他相關條文' },
+  situations: { id: 'situations', label: '二、照情況對：六個常見的例子' },
+  definitions: { id: 'definitions', label: '三、官方定義' },
+  pitfalls: { id: 'pitfalls', label: '四、最容易踩到的兩條' },
+  other_laws: { id: 'other-laws', label: '五、其他相關條文' },
   next: { id: 'next', label: '決定好之後' },
 };
 
@@ -135,6 +148,21 @@ const faq = {
       ))}
     </tbody>
   </table>
+
+  <h2 id={S.situations.id}>{S.situations.label}</h2>
+  <table>
+    <thead><tr><th>手上的事</th><th>走哪條路</th><th>為什麼</th></tr></thead>
+    <tbody>
+      {CASES_BY_SITUATION.map(([situation, route, why]) => (
+        <tr><td>{situation}</td><td class="route">{route}</td><td>{why}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="note">
+    要寫的文件：陳情看<a href={`${base}citizens/petition-noise/`}>陳情書範例</a>，
+    申訴看<a href={`${base}citizens/appeal-benefit/`}>申訴書範例</a>。
+    例子是一般情形，你的案件是不是行政處分、期間從哪天起算，有疑問就先問發文機關或律師。
+  </p>
 
   <h2 id={S.definitions.id}>{S.definitions.label}</h2>
   <p>

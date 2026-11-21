@@ -109,6 +109,10 @@ const hasLegal = has('legal') || has('sources');
         {has('legal') && (
           <p class="small">條文連結到法務部全國法規資料庫，以該處顯示的現行條文為準。本頁是寫法參考，不是法律意見。</p>
         )}
+        <p class="small">
+          站上的範例由 AI 起草、上線前跑過逐條格式檢核；哪些經過程式核對、哪些還沒做到，
+          見<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
+        </p>
       </section>
     )}
 

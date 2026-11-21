@@ -27,6 +27,26 @@ const { _source: source } = terms;
 const handbook = `《${source.name}》`;
 
 const caseByKey = Object.fromEntries(CASES.map((c) => [c.key, c]));
+// 擬辦對照（2026-11-21）：GSC 上「擬辦範例」「擬辦怎麼寫」「公文簽辦用語」落在這頁，
+// 但原本只有三行原則。擬辦原文取自站上六份簽的實際產物（scenarios/*.json），不手打；
+// 右欄是本頁自己的講評。
+const signPayloads = import.meta.glob('../../data/scenarios/*.json', { eager: true });
+const NIBAN_NOTES = {
+  sign: '採購方式寫出依據的條文，連議價、驗收、請款由誰負責都交代了。長官批「如擬」，承辦就能動。',
+  plan_approval: '辦不辦與錢從哪裡出拆成兩項，長官可以只准其中一項，或分別批示。',
+  travel_expense: '長官核的是一個總數，金額直接寫大寫總額，不必在擬辦重列明細。',
+  personnel_award: '獎度與人數寫到可以直接核定。第二項「是否可行，簽請核示」是手冊不鼓勵的空話，可以刪。',
+  asset_disposal: '先列出報廢要敘明的四件事，再寫後續的減損與殘餘物處理。第二項同樣可以刪。',
+};
+const nibanRows = Object.entries(NIBAN_NOTES)
+  .map(([key, note]) => {
+    const payload = signPayloads[`../../data/scenarios/${key}.json`]?.default;
+    const section = payload?.draft.sections.find((x) => x.title === '擬辦');
+    const c = caseByKey[key];
+    return section && c ? { c, items: section.items, note } : null;
+  })
+  .filter(Boolean);
+
 const showcase = ['grant_report', 'subsidy_apply', 'petition_reply'].map((k) => caseByKey[k]).filter(Boolean);
 
 const description =
@@ -84,6 +104,7 @@ const S = {
   sections: { id: 'three-sections', label: '一、函的三段各在回答什麼' },
   letter: { id: 'letter-notes', label: '二、函最常被退的七個地方' },
   sign: { id: 'sign', label: '三、簽的三段是主旨、說明、擬辦' },
+  niban: { id: 'niban', label: `三之一、擬辦怎麼寫：${nibanRows.length} 份簽的擬辦逐句看` },
   announce: { id: 'announcement', label: '四、公告的三段是主旨、依據、公告事項' },
   fields: { id: 'draft-fields', label: '五、稿面欄位：速別、密等、正本副本怎麼填' },
   cautions: { id: 'cautions', label: '六、擬稿時自己先檢查的事' },
@@ -213,6 +234,34 @@ const faq = {
   <p class="note">
     只是存查或很簡單的來文，可以直接在原件空白處簽擬，不必另起一份。
   </p>
+
+  <h2 id={S.niban.id}>{S.niban.label}</h2>
+  <p>
+    擬辦寫得好不好，看一件事：長官只批「如擬」兩個字，承辦能不能照著辦下去。
+    下表是站上 {nibanRows.length} 份簽的擬辦原文，右欄是它做對或可以再改的地方。
+  </p>
+  <table>
+    <thead><tr><th>案子</th><th>擬辦原文</th><th>看什麼</th></tr></thead>
+    <tbody>
+      {nibanRows.map((r) => (
+        <tr>
+          <td><a href={`${base}cases/${r.c.slug}/`}>{r.c.seoTitle}</a></td>
+          <td class="niban">
+            <ol>{r.items.map((i) => <li>{i}</li>)}</ol>
+          </td>
+          <td>{r.note}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <ul class="rules">
+    <li><strong>擬辦以「擬」起頭</strong>，寫的是建議，不是已經決定的事；已經發生的事實留在說明段。</li>
+    <li><strong>有兩個方案時分項並列</strong>，各自寫清楚做法與代價，讓長官圈選，不要把選擇丟回去。</li>
+    <li>
+      <strong>結尾的簽辦用語</strong>：簽請核示、陳請鑒核，主旨已經寫了就不必在擬辦再寫一次。
+      手冊期望語的用字是「鑒核」，網路上常見的「鑑核」是同一個詞的另一種寫法，機關內統一用哪一個照文書單位的規定。
+    </li>
+  </ul>
 
   <h2 id={S.announce.id}>{S.announce.label}</h2>
   <p class="basis">依據：手冊第 17 點第 3 款。</p>
@@ -363,6 +412,10 @@ const faq = {
 </ArticlePage>
 
 <style>
+  .niban ol {
+    margin: 0;
+    padding-left: 1.25em;
+  }
   .cross {
     background: var(--color-bg-light);
     padding: 1rem 1.25rem;

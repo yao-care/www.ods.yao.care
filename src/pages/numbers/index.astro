@@ -76,12 +76,14 @@ const lowerRows = [
 
 const sheetFiles = downloads.extras.filter((x) => x.page === 'numbers/');
 
-// 摘要刻意把「可下載、可列印」放在最前面（2026-09-27）：這一頁的查詢
-// （國字三、數字大寫、國字數字…）Google 大多在搜尋結果就把答案給完了，名次前五卻 0 點擊。
-// 要讓人有理由點進來，靠的是 SERP 拿不走的東西 —— 一份可以列印擺在手邊的對照表。
+// 摘要（2026-12-05 改）：GSC 9–12 月「數字大寫範例」447 曝 2 點、「國字三怎麼寫」91 曝 0 點、
+// 「數字的大寫」43 曝 0 點。改成摘要第一句就是對照本身（國字一二三對大寫壹貳參），
+// 讓搜尋結果看得到答案，再用金額範例與 Word 對照表給點進來的理由。
+// 對照與範例字串一律由 uppercase-number.js 算，不手打。
 const description =
-  '國字大寫對照表可下載列印（Word）：阿拉伯數字轉壹貳參肆伍陸柒捌玖拾佰仟萬億，1到10每個數字怎麼寫都列出來，'
-  + '另有線上換算、補零與跳節的寫法、公文什麼時候用大寫，以及核銷憑證的大寫規定原文。';
+  `國字大寫對照：${DIGIT_TABLE.slice(1).map((d) => `${LOWER[Number(d.arabic)]}${d.upper}`).join('、')}、`
+  + `十${toUppercase(10).text}，位數是拾佰仟萬億。數字大寫範例：486,320 寫成「${toCurrency(486320).text}」。`
+  + '頁內有線上換算、中間有零怎麼補，以及可列印的 Word 對照表。';
 
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 
@@ -128,7 +130,7 @@ const schema = {
       '@type': 'Article',
       '@id': `${pageUrl}#article`,
       mainEntityOfPage: pageUrl,
-      headline: '數字大寫怎麼寫：國字大寫對照表與金額換算',
+      headline: '國字大寫怎麼寫：數字大寫對照表與範例（三是「參」）',
       description,
       author: { '@type': 'Organization', name: '藥提醒科技有限公司', url: 'https://www.yao.care/' },
       publisher: { '@type': 'Organization', name: '藥提醒科技有限公司', url: 'https://www.yao.care/' },
@@ -161,10 +163,10 @@ const faq = {
 
 <ArticlePage
   schemas={[schema, faq]}
-  title="國字三怎麼寫？三的大寫是「參」｜數字大寫範例、對照表可下載（Word）與換算"
+  title="國字大寫對照表：一壹 二貳 三參 四肆｜數字大寫範例、換算與 Word 下載"
   description={description}
-  heading="數字大寫怎麼寫：國字三是「參」"
-  lead="三的大寫是「參」，公文與核銷憑證都用這個字。零壹貳參肆伍陸柒捌玖，依序對應阿拉伯數字0到9；十是拾，位數還有佰仟萬億。難的不是這十一個字，是中間有零的時候要補幾個、結尾的零要不要寫。"
+  heading="國字大寫怎麼寫：數字大寫對照表與範例（三是「參」）"
+  lead="國字三的大寫是「參」，公文與核銷憑證都用這個字。零壹貳參肆伍陸柒捌玖，依序對應阿拉伯數字0到9；十是拾，位數還有佰仟萬億。難的不是這十一個字，是中間有零的時候要補幾個、結尾的零要不要寫。"
 >
   <PageToc items={Object.values(S)} />
 

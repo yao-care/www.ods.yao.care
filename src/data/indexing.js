@@ -9,7 +9,8 @@
  * 前一版（2026-10-04）是黑名單：民間書件明細頁與 /wills/ 退出索引、三組相近頁合併。
  * 合併轉址（REDIRECTS）照舊保留。
  *
- * - noindex 的頁：`<meta name="robots" content="noindex, follow">`，不進 sitemap。
+ * - noindex 的頁：`<meta name="googlebot" content="noindex, follow">`（2026-12-06 起只對 Google；
+ *   Bing／Yahoo 照常收錄），不進 sitemap。
  *   robots.txt 絕不能擋這些路徑 —— Google 要爬得到才看得見 noindex。
  * - 合併：被併的網址在 GitHub Pages 上沒有伺服器端 301，改用 Astro `redirects` 產出的
  *   轉址頁（meta refresh 0 秒＋canonical 指向主頁＋noindex），也不進 sitemap。

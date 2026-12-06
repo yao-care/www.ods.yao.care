@@ -16,7 +16,7 @@ for (const p of INDEXED_PATHS) {
   const f = join(dist, p.replace(/^\/+/, ''), 'index.html');
   if (!existsSync(f)) { errs.push(`白名單路徑在 dist 找不到頁面：${p}`); continue; }
   const html = readFileSync(f, 'utf8');
-  const metas = html.match(/<meta[^>]+name=["']?robots["']?[^>]*>/gi) || [];
+  const metas = html.match(/<meta[^>]+name=["']?(?:robots|googlebot)["']?[^>]*>/gi) || [];
   if (metas.some((m) => /noindex/i.test(m))) errs.push(`白名單頁卻帶 noindex：${p}`);
 }
 

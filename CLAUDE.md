@@ -825,6 +825,9 @@ canonical 與宣告一致、robots／抓取全正常；GSC 每日曝光 09-28～
   要加進白名單是範圍變更，先問用戶。`pnpm check:index-scope`（build 內）擋白名單打錯字、帶 noindex 或與 sitemap 不一致。
   現在收錄哪些頁：`curl -s https://www.ods.yao.care/sitemap-0.xml | grep -o '<loc>[^<]*'`。
 - **一次性收斂，做完就停：之後不要再批次改這個站的內容或收錄範圍**，等 Google 重新評估。
+- **2026-12-06 起白名單外的頁只對 Google noindex**（`<meta name="googlebot" content="noindex, follow">`，`robots` 只留 `max-image-preview:large`；404 頁仍是 `robots` noindex）。
+  收錄範圍對 Google 不變；改的原因是 10 月後本站搜尋進站幾乎全是 Bing／Yahoo，`robots` noindex 連它們一起擋。
+  要比對某一頁現在對誰 noindex：`curl -s <網址> | grep -o '<meta name="\(robots\|googlebot\)"[^>]*>'`。
 - `/writing/`、`/ai-official-document/` 的參考指引一節、`/receipt/` 的條文段已改寫成實務說明＋點次，
   **不要再把 `gov-terms.json`／`ai-guidance.json`／`voucher-rule.json` 的條文整份灌回頁面**（照抄比例過高是被降級的推測原因之一）。
   上面「官方條文一律抓取產生」那節仍成立：要引原文就從 JSON 取，只是只引必要的那一句。

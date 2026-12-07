@@ -10,6 +10,12 @@
     "TO_EMAIL": "service@yao.care",
     // Brevo 已驗證的寄件人（見 src/index.js 註解；換成 yao.care 前要先做 Brevo 網域驗證）
     "FROM_EMAIL": "service@weiqi.kids",
-    "ALLOWED_ORIGIN": "https://www.ods.yao.care"
-  }
+    "ALLOWED_ORIGIN": "https://www.ods.yao.care",
+    // "1"＝沒通過 Turnstile 一律 403。前端 widget 上線後才能開，否則舊頁面送不出去
+    "TURNSTILE_REQUIRED": "0"
+  },
+  // 每個 CF-Connecting-IP 每分鐘 3 次（Cloudflare 原生 Rate Limiting binding；period 只能 10 或 60）
+  "ratelimits": [
+    { "name": "APPLY_LIMITER", "namespace_id": "1201", "simple": { "limit": 3, "period": 60 } }
+  ]
 }

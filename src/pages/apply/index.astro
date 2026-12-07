@@ -7,6 +7,9 @@ import PageToc from '../../components/PageToc.astro';
 // 收單 Worker（見 workers/apply-form/README.md；2026-08-14 部署並端到端驗證過）。
 // 留空時表單自動改走信件，不會變成按了沒反應的死按鈕。
 const ENDPOINT = 'https://ods-apply-form.lightman-chang.workers.dev';
+// Turnstile widget「www.ods.yao.care apply form」的 site key（公開值；secret 只在 Worker）。
+// 2026-12-07 加：原本端點沒有任何防機器人機制，可被拿來透過 Brevo 大量寄信。
+const TURNSTILE_SITEKEY = '0x4AAAAAAGkUX-dZOwgeC4sK';
 
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
@@ -143,9 +146,11 @@ const faq = {
         <span>請勿填寫</span>
         <input type="text" name="website" tabindex="-1" autocomplete="off" />
       </label>
+      <div class="cf-turnstile" data-sitekey={TURNSTILE_SITEKEY} data-language="zh-tw"></div>
       <button type="submit">送出申請</button>
       <p class="status" data-status role="status"></p>
     </form>
+    <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </section>
 
   <p class="note">
@@ -292,11 +297,14 @@ const faq = {
         });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
+        window.turnstile?.reset();
         status.textContent = '收到了，我們會盡快與您聯繫。';
         window.odsTrack?.('generate_lead', { method: 'agency_application' });
       } catch {
         status.textContent = '送出沒有成功，請改寄 service@yao.care，我們一樣收得到。';
         button.disabled = false;
+        // Turnstile 的 token 只能用一次，失敗後換一張新的才能重送
+        window.turnstile?.reset();
       }
     });
   }

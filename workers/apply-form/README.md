@@ -25,8 +25,14 @@ SMTP & API → API Keys 另外產生一把。Worker 不能直接講 SMTP，所�
 
 ## 行為
 
-- 只接受 `POST`，且 `Origin` 必須是 `ALLOWED_ORIGIN`
-- body 上限 16 KB
+- 只接受 `POST`；`Origin` 必須是 `ALLOWED_ORIGIN`，**沒帶 Origin 也是 403**（2026-12-07 起）
+- 限流：`ratelimits` binding `APPLY_LIMITER`，以 `CF-Connecting-IP` 為 key，每分鐘 3 次，超過回 429。
+  ⚠ Cloudflare 原生限流是各機房各自計數、最終一致，實測連發時會放行超過 3 次，只能當輔助；真正的閘門是 Turnstile
+- Turnstile：widget「www.ods.yao.care apply form」（CF 帳號 Lightman），site key 寫在 `src/pages/apply/index.astro`，
+  secret 只在 Worker secret `TURNSTILE_SECRET`。`TURNSTILE_REQUIRED=1` 時沒帶或沒通過的請求一律 403。
+  本機 wrangler OAuth 有 `challenge-widgets.write`，可用 API 管理 widget／輪替 secret
+- 只收 `application/json`，body 上限 16 KB
 - 蜜罐欄位 `website`：真人看不到，填了就靜默回 200（不告訴機器人被擋）
-- 必填 `org`、`contact`、`email`；`email` 走格式檢查
+- 必填 `org`、`contact`、`email`；各欄有長度上限；單行欄位不准有控制字元（擋換行注入）；
+  `email` 只收單一位址（逗號、分號、空白、角括號都拒絕）；收件者固定 `TO_EMAIL`，填表人位址只進 `replyTo`
 - 寄出時 `replyTo` 設成填表人，回信直接回得到

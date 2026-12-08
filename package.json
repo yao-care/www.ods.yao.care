@@ -35,7 +35,7 @@
     "check:index-scope": "node scripts/check-index-scope.mjs dist"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.7.3",
-    "astro": "^7.2.2"
+    "@astrojs/sitemap": "^3.7.7",
+    "astro": "^7.4.14"
   }
 }

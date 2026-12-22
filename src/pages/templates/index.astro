@@ -273,7 +273,21 @@ const faq = {
           <p><a href="#letter-word">申請、請款、陳報、函復的函範例在下面</a></p>
         </div>
       </div>
+      <p>
+        其他文別直接跳：<a href="#sign-word">簽</a>、<a href="#memo-word">書函</a>、<a href="#notice-word">公告</a>、<a href="#private-word">委託書、授權書、和解書、離職證明</a>、<a href={`${base}receipt/`}>領據</a>
+      </p>
     </section>
+
+    {/* 2026-12-22：訪客多半下載完就走，原本服務入口只在頁尾（手機要滑過整頁）。 */}
+    <aside class="service-top" aria-label="用 ODS 寫公文">
+      <p>
+        手上這份公文要自己從頭寫？在 ODS 填事由就有草稿，格式檢核會自動跑，改好再匯出。
+      </p>
+      <div class="cta-row">
+        <a class="primary" {...SERVICE_LINKS.agencyApply('templates_top_agency_apply')}>機關申請試用</a>
+        <a class="secondary" {...SERVICE_LINKS.selfRegister('templates_top_self_register')}>個人與小型單位註冊</a>
+      </div>
+    </aside>
 
     <section>
       <h2 id="by-task">依交辦的事挑 Word 檔</h2>
@@ -316,7 +330,7 @@ const faq = {
     </section>
 
     <section>
-      <h2>填好內容的民間書件範例</h2>
+      <h2 id="private-word">填好內容的民間書件範例</h2>
       <ul class="files">
         {privateRows.map((row) => (
           <li>
@@ -502,6 +516,14 @@ const faq = {
 </BaseLayout>
 
 <style>
+  .service-top {
+    margin-top: 2rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--color-line);
+  }
+  .service-top p {
+    margin-top: 0;
+  }
   main {
     max-width: 60rem;
     margin: 0 auto;

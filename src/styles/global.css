@@ -1,5 +1,25 @@
 /* 全站基礎樣式：只准引用 variables.css 的 token；
  * 禁 hex/rgb、禁 px 字級、禁 important 覆寫（scripts/check-design.mjs 守門）。 */
+/* 自架字型子集（scripts/gen-fonts.py 產生，授權見 public/fonts/）：用到 --font-kai／--font-head 的字才會下載。 */
+@font-face {
+  font-family: 'ODS Kai';
+  src: url('/fonts/ods-kai.woff2') format('woff2');
+  font-display: swap;
+}
+/* 站徽只用一個「公」字：另切一支，內頁才不用為它載整份楷體。要排在上面那支之後才會優先。 */
+@font-face {
+  font-family: 'ODS Kai';
+  src: url('/fonts/ods-mark.woff2') format('woff2');
+  font-display: swap;
+  unicode-range: U+516C;
+}
+@font-face {
+  font-family: 'ODS Head';
+  src: url('/fonts/ods-head.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {
@@ -40,7 +60,7 @@ video {
   padding-inline: clamp(1rem, 4vw, 2rem);
 }
 
-/* 錨點落點：導覽列是 sticky（min-height 4.75rem），沒有這一條的話，
+/* 錨點落點：導覽列是 sticky（桌機約 4.3rem），沒有這一條的話，
    點「本頁章節」跳過去標題會被壓在導覽列底下。留一點餘裕給呼吸空間。 */
 :target {
   scroll-margin-top: 5.75rem;

@@ -78,4 +78,11 @@ const { title, description, heading, lead, schemas = [] } = Astro.props;
   main th {
     color: var(--color-ink-soft);
   }
+  /* 手機：表格自己左右捲，不要把整頁（連同滿版頁尾）撐寬 */
+  @media not all and (min-width: 640px) {
+    main table {
+      display: block;
+      overflow-x: auto;
+    }
+  }
 </style>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""產生自架字型子集 public/fonts/ods-{kai,head}.woff2（產物進版控，CI 不跑）。
+"""產生自架字型子集 public/fonts/ods-{kai,mark,head}.woff2（產物進版控，CI 不跑）。
 
 只收首頁與 /cases/ 真的用到的字：公文版面（楷體）與 h1／h2 標題（黑體）。
 之後新增的字若不在子集裡，會個別落回系統字型，不會缺字；改了標題或範例後重跑即可。
@@ -52,7 +52,7 @@ for page in pages:
     p.stack = []
     p.feed(re.sub(r'<(script|style)[\s\S]*?</\1>', '', text))
 base = set('0123456789０１２３４５６７８９，。、：；「」（）○　一二三四五六七八九十')
-for name, src, chars in (('kai', kai_src, p.kai | base), ('head', head_src, p.head | base)):
+for name, src, chars in (('kai', kai_src, p.kai | base), ('mark', kai_src, {'公'}), ('head', head_src, p.head | base)):
     chars = {c for c in chars if c.strip() or c in ' 　'}
     out = f'public/fonts/ods-{name}.woff2'
     subprocess.run([sys.executable, '-m', 'fontTools.subset', src, f'--text={"".join(sorted(chars))}', f'--output-file={out}',

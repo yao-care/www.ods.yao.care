@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import DeskHeader from '../../components/DeskHeader.astro';
-import DeskFooter from '../../components/DeskFooter.astro';
+import SiteHeader from '../../components/SiteHeader.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
 import SheetImage from '../../components/SheetImage.astro';
 import { uniqueFor } from '../../data/unique.js';
 import { LISTED_CASES as CASES, CATEGORIES } from '../../data/cases.js';
@@ -108,7 +108,7 @@ const SIZES = { open: '(min-width: 1024px) 40rem, 92vw', row: '(min-width: 768px
   title="公文範例庫｜公文 AI"
   description="核銷、陳情轉請、開會通知、公告、簽稿等公文範例全文，每一則都附逐條格式檢核結果。"
 >
-  <DeskHeader />
+  <SiteHeader />
   <main id="main">
     <div class="top">
       <div class="wrap top-grid">
@@ -248,7 +248,7 @@ const SIZES = { open: '(min-width: 1024px) 40rem, 92vw', row: '(min-width: 768px
       </div>
     </section>
   </main>
-  <DeskFooter />
+  <SiteFooter />
 </BaseLayout>
 
 <style>

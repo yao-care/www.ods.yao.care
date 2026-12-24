@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import DeskHeader from '../components/DeskHeader.astro';
-import DeskFooter from '../components/DeskFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import SheetPaper from '../components/SheetPaper.astro';
 import SheetImage from '../components/SheetImage.astro';
 import { uniqueFor } from '../data/unique.js';
@@ -112,7 +112,7 @@ const local = (h) => `${base}${h.replace(/^\//, '')}`;
   title="公文 AI｜機關公文、民眾書件與存證信函"
   description="機關公文、民眾對機關的申請與陳情、個人或企業間的存證信函；提供草擬、格式檢核與純文字／Word 匯出。"
 >
-  <DeskHeader />
+  <SiteHeader />
   <main id="main">
     <section class="hero">
       <div class="wrap hero-grid">
@@ -391,7 +391,7 @@ const local = (h) => `${base}${h.replace(/^\//, '')}`;
       </div>
     </section>
   </main>
-  <DeskFooter />
+  <SiteFooter />
 </BaseLayout>
 
 <script>

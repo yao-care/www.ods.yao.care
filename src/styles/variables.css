@@ -21,6 +21,8 @@
                                     連 WCAG AA 大字的 3.0 都沒過，而它在 17 處是當文字顏色用的。
                                     改成白底 5.02:1、淺灰底 4.57:1，兩種底都過 AA 內文標準） */
   --color-line: #dddddd;         /* 邊線/分隔 */
+  --color-paper: #f6f3eb;        /* 紙色底（首頁與範例庫的區塊底色） */
+  --color-on-dark: #dbe5ef;      /* 墨青底上的次要文字 */
 
   /* ── 語意色：與應用端 public/css/tokens.css 同值，兩邊視覺一致 ──
    * 檢核通過 pass／檢核失敗 critical／降級產出 warn／一般提示 info。勿另創。 */
@@ -52,8 +54,10 @@
   --text-2xl: clamp(2rem, 1.5rem + 2vw, 2.75rem);   /* 32→44px 頁面主標 */
   --text-3xl: clamp(2.75rem, 2rem + 3.5vw, 4.5rem); /* 44→72px Hero/裝飾大字 */
 
-  /* ── 字型（系統堆疊，不載外部字型） ── */
+  /* ── 字型（內文用系統堆疊；公文版面、站徽與首頁／範例庫標題用自架子集） ── */
   --font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
+  --font-kai: 'ODS Kai', 'DFKai-SB', 'BiauKai', '標楷體', serif;
+  --font-head: 'ODS Head', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, sans-serif;
   --font-serif: 'Noto Serif TC', 'PingFang TC', 'Microsoft JhengHei', serif;
 }
 
@@ -68,6 +72,8 @@
     --color-ink-soft: oklch(0.45 0 0);
     --color-ink-muted: oklch(0.5417 0 0);
     --color-line: oklch(0.898 0 0);
+    --color-paper: oklch(0.964 0.011 90);
+    --color-on-dark: oklch(0.917 0.018 250);
     --color-critical: oklch(0.55 0.22 25);
     --color-warn: oklch(0.52 0.14 80);
     --color-info: oklch(0.52 0.13 240);

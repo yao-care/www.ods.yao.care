@@ -1,0 +1,37 @@
+---
+/**
+ * 範例的整頁縮圖（scripts/gen-sheet-images.mjs 產生）。只露出紙張上半，下半多半是空白。
+ * 外層用 --ratio（高÷寬）、--zoom（放大倍數，裁掉紙邊讓字大一點）、--shift（往左移的比例）調整取景。
+ */
+import images from '../data/sheet-images.json';
+const { id, sizes = '20rem', eager = false } = Astro.props;
+const meta = images[id];
+if (!meta) throw new Error(`缺公文縮圖 ${id}：跑 scripts/gen-sheet-images.mjs`);
+---
+
+<span class="sheet"><img
+  src={`/img/sheets/${id}-s.webp`}
+  srcset={`/img/sheets/${id}-s.webp 420w, /img/sheets/${id}.webp 900w`}
+  sizes={sizes}
+  width="420"
+  height="594"
+  alt={meta.alt}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+/></span>
+
+<style>
+  .sheet {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 1 / var(--ratio, 1.08);
+    background: var(--color-white);
+  }
+  img {
+    display: block;
+    max-width: none;
+    width: calc(100% * var(--zoom, 1.14));
+    height: auto;
+    margin-inline-start: calc(-100% * var(--shift, 0.05));
+  }
+</style>

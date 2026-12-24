@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import UniqueContent from '../components/UniqueContent.astro';
+import DeskHeader from '../components/DeskHeader.astro';
+import DeskFooter from '../components/DeskFooter.astro';
+import SheetPaper from '../components/SheetPaper.astro';
+import SheetImage from '../components/SheetImage.astro';
 import { uniqueFor } from '../data/unique.js';
 import { SERVICE_LINKS } from '../site.config.js';
 import { LISTED_CASES as CASES } from '../data/cases.js';
@@ -12,6 +13,12 @@ import { FIXED_PAGES } from '../data/llms.js';
 import { ORGANIZATION, SITE_URL } from '../data/schema.js';
 import { LISTED_PRIVATE_DOCS as PRIVATE_DOCS } from '../data/private-docs.js';
 import grantReport from '../data/scenarios/grant_report.json';
+import sign from '../data/scenarios/sign.json';
+import notice from '../data/scenarios/notice.json';
+import meeting from '../data/scenarios/meeting.json';
+import reminder from '../data/scenarios/reminder.json';
+import annualPlan from '../data/scenarios/annual_plan.json';
+import { GRID } from '../data/postal.js';
 
 // 檢核條目數依文別而定，一律取實際筆數，不寫死。
 const checkCount = grantReport.checks.length;
@@ -27,7 +34,13 @@ const featured = [
   'grant-settlement', 'meeting-notice', 'noise-petition-reply', 'procurement-sign',
   'travel-expense-sign', 'merit-award-sign', 'tender-announcement', 'construction-acceptance',
 ];
-const cards = CASES.filter((c) => featured.includes(c.slug));
+// 首屏已經攤開的三份（補助核銷、採購簽、開會通知單）排在橫列後段，避免接連兩段看到同一張。
+const railOrder = [
+  'noise-petition-reply', 'merit-award-sign', 'tender-announcement', 'travel-expense-sign',
+  'construction-acceptance', 'grant-settlement', 'meeting-notice', 'procurement-sign',
+];
+const cards = CASES.filter((c) => featured.includes(c.slug))
+  .sort((a, b) => railOrder.indexOf(a.slug) - railOrder.indexOf(b.slug));
 // 民眾端明細頁原本首頁一條都沒直連，只能從 /citizens/ 進去，Google 因此遲遲不爬。
 // 兩個族群各挑幾篇直連，讓兩邊的抓取深度一致。
 const citizenFeatured = ['certified-letter', 'certified-letter-debt', 'petition-noise', 'subsidy-application'];
@@ -71,6 +84,27 @@ const homeSchema = {
   ],
 };
 
+// 首屏攤開的五份：全部是站上既有範例的全文，欄位順序照政府文書格式參考規範。
+const caseBy = (slug) => CASES.find((c) => c.slug === slug);
+const refund = CITIZEN_EXAMPLES.find((e) => e.slug === 'certified-letter-contract-termination');
+const desk = [
+  { id: 'letter', tab: '函', draft: grantReport.draft, slug: 'grant-settlement' },
+  { id: 'sign', tab: '簽', draft: sign.draft, slug: 'procurement-sign' },
+  { id: 'notice', tab: '公告', draft: notice.draft, slug: 'open-burning-notice' },
+  { id: 'meeting', tab: '開會通知單', draft: meeting.draft, slug: 'meeting-notice' },
+].map((d) => ({ ...d, href: `${base}cases/${d.slug}/`, title: caseBy(d.slug).seoTitle, meta: caseBy(d.slug).meeting }))
+  .concat([{ id: 'certified', tab: '存證信函', draft: refund.draft, href: `${base}citizens/${refund.slug}/`, title: refund.seoTitle }]);
+
+// 「退件的通常不是內容，是格式」：四句都節錄自站上範例原文（上級：陳報年度計畫函縣政府；平行：催辦書函鄉公所），圈出來的是被檢查的地方。
+const marks = [
+  { before: annualPlan.draft.subject.replace(/請鑒核。$/, ''), hit: '請鑒核', after: '。', note: '期望語，對上級' },
+  { before: reminder.draft.subject.match(/請於[^，]+，(?=請查照。$)/)[0], hit: '請查照', after: '。', note: '期望語，對平行機關' },
+  { before: '開會時間：', hit: '中華民國114年', after: '4月10日（星期四）下午2時', note: '日期用民國紀年' },
+  { before: '經核定補助金額', hit: '新臺幣伍拾萬元整', after: '。', note: '金額用國字大寫' },
+];
+const digits = [...'零壹貳參肆伍陸柒捌玖'];
+const unique = uniqueFor('home') ?? {};
+const local = (h) => `${base}${h.replace(/^\//, '')}`;
 ---
 
 <BaseLayout
@@ -78,301 +112,537 @@ const homeSchema = {
   title="公文 AI｜機關公文、民眾書件與存證信函"
   description="機關公文、民眾對機關的申請與陳情、個人或企業間的存證信函；提供草擬、格式檢核與純文字／Word 匯出。"
 >
-  <SiteHeader />
+  <DeskHeader />
   <main id="main">
     <section class="hero">
-      <h1>開案的時候，先看一份寫好的公文</h1>
-      <p>
-        補助核銷、陳情轉請、開會通知、公告、簽稿，每一種都有完整範例全文，
-        附上逐條格式檢核結果（函與簽 {checkCount} 條，其他文別依規定不同）。
-        一般民眾也能撰寫對機關的正式書件，個人或企業間則可整理存證信函草稿。
-      </p>
-      <div class="cta-row">
-        <a class="primary" href={`${base}cases/`}>看公文範例</a>
-        <a class="secondary" href={`${base}citizens/`}>看民眾書件與存證信函</a>
-        <a class="secondary" href={`${base}writing/`}>看公文怎麼寫</a>
-        <a class="secondary" href={`${base}usage/`}>查公文用語表</a>
-        <a class="secondary" {...agencyApplyLink}>機關申請試用</a>
+      <div class="wrap hero-grid">
+        <div class="hero-head">
+          <h1>開案的時候，<span>先看一份寫好的公文</span></h1>
+          <p class="hero-links">
+            <a class="btn" href={`${base}cases/`}>看公文範例</a>
+            <a class="btn ghost" href={`${base}citizens/`}><span class="wide">看</span>民眾書件與存證信函</a>
+          </p>
+        </div>
+
+        <div class="desk-top">
+          {desk.map((d, i) => (
+            <input type="radio" name="sheet" id={`s-${d.id}`} class={`r r${i + 1}`} checked={i === 0} />
+          ))}
+          <div class="tabs" role="group" aria-label="換一種公文看版面">
+            {desk.map((d, i) => <label for={`s-${d.id}`} class={`t t${i + 1}`}>{d.tab}</label>)}
+          </div>
+          {desk.map((d, i) => (
+            <article class={`pane p${i + 1}`}>
+              <div class="crop"><SheetPaper draft={d.draft} meeting={d.meta} /></div>
+              <a class="open" href={d.href}><strong>{d.title}</strong><span>看全文與檢核結果</span></a>
+            </article>
+          ))}
+        </div>
+
+        <div class="hero-text">
+          <p>
+            補助核銷、陳情轉請、開會通知、公告、簽稿，每一種都有完整範例全文，
+            附上逐條格式檢核結果（函與簽 {checkCount} 條，其他文別依規定不同）。
+            一般民眾也能撰寫對機關的正式書件，個人或企業間則可整理存證信函草稿。
+          </p>
+          <p class="hero-more">
+            <a href={`${base}writing/`}>看公文怎麼寫</a>
+            <a href={`${base}usage/`}>查公文用語表</a>
+            <a {...agencyApplyLink}>機關申請試用</a>
+          </p>
+        </div>
       </div>
     </section>
 
-    <section>
-      <h2>從案子找起</h2>
-      <ul class="cards">
+    <section class="cases">
+      <div class="wrap bar">
+        <h2>從案子找起</h2>
+        <a class="all" href={`${base}cases/`}>看全部範例</a>
+        <p class="step" hidden>
+          <button type="button" data-step="-1" aria-label="往前看">←</button>
+          <button type="button" data-step="1" aria-label="往後看">→</button>
+        </p>
+      </div>
+      <ul class="rail" tabindex="0" aria-label="公文範例，可左右捲動">
         {cards.map((c) => (
           <li>
             <a href={`${base}cases/${c.slug}/`}>
-              <span class="doc-type">{docTypeOf(c.key)}</span>
-              <span class="title">{c.seoTitle}</span>
-              <span class="lead-sm">{c.lead}</span>
+              <SheetImage id={c.slug} sizes="(min-width: 768px) 20rem, 15rem" />
+              <span class="kind">{docTypeOf(c.key)}</span>
+              <strong>{c.seoTitle}</strong>
+              <span class="lead">{c.lead}</span>
             </a>
           </li>
         ))}
       </ul>
-      <p class="more"><a href={`${base}cases/`}>看全部範例</a></p>
     </section>
 
-    <section>
-      <h2>自己要寫給機關或對方的</h2>
-      <p class="section-lead">
-        存證信函、陳情書、申請書 —— 不是承辦，是一般人遇到押金、借款、噪音、補助這些事的時候要寫的。
-        格式一樣有規矩，寫錯一樣會被退。
-      </p>
-      <ul class="cards">
-        {citizenCards.map((e) => (
-          <li>
-            <a href={`${base}citizens/${e.slug}/`}>
-              <span class="doc-type">{e.draft.doc_type}</span>
-              <span class="title">{e.seoTitle}</span>
-              <span class="lead-sm">{e.lead}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="more">
-        <a href={`${base}citizens/`}>看全部民眾書件與存證信函</a>
-        ・<a href={`${base}citizens/which-route/`}>陳情、訴願、申訴怎麼選</a>
-        ・<a href={`${base}citizens/certified-letter-guide/`}>存證信函要多少錢、怎麼寄</a>
-      </p>
-    </section>
-
-    <section>
-      <h2>下載 Word 自己改</h2>
-      <p class="section-lead">
-        函、書函、公告、開會通知單、簽、陳情書、申請書、存證信函內文，
-        以及委託書、授權書、切結書、聲明書、和解書、借據、在職證明書、離職證明書，
-        各一份空白範本，開啟就能改。
-      </p>
-      <p class="more"><a href={`${base}templates/`}>公文格式 Word 範本下載</a></p>
-    </section>
-
-    <section>
-      <h2>委託、切結、聲明給另一個人或機關</h2>
-      <p class="section-lead">
-        委託別人代辦、向機關切結某件事屬實、跟對方和解、寫張借據，或是公司要開在職與離職證明 ——
-        這幾種都不是公文，沒有中央訂的通案格式。難的是哪一段該寫什麼，
-        以及哪些情況根本不該自己寫。
-      </p>
-      <ul class="cards">
-        {privateCards.map((d) => (
-          <li>
-            <a href={`${base}private-documents/${d.slug}/`}>
-              <span class="doc-type">{docTypeOf(d.key)}</span>
-              <span class="title">{d.seoTitle}</span>
-              <span class="lead-sm">{d.lead}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="more">
-        <a href={`${base}private-documents/`}>看全部民間書件</a>
-        　·　
-        <a href={`${base}wills/`}>遺囑為什麼不能代打</a>
-      </p>
-    </section>
-
-    <section>
-      <h2>金額要寫成國字大寫</h2>
-      <p class="section-lead">
-        零壹貳參肆伍陸柒捌玖，位數是拾佰仟萬億。難的不是這十個字，是中間有零要補幾個、
-        結尾的零要不要寫。核銷的支出憑證大寫是規定，不是慣例。
-      </p>
-      <p class="more">
-        <a href={`${base}numbers/`}>數字大寫對照表與換算</a>
-        ・<a href={`${base}receipt/`}>領據怎麼寫</a>
-        ・<a href={`${base}travel-expense/`}>出差旅費報支要點</a>
-        ・<a href={`${base}usage/`}>公文用語表</a>
-      </p>
-    </section>
-
-    <section>
-      <h2>AI 寫公文現在做到哪</h2>
-      <p class="section-lead">
-        雲林縣府與鴻海的「公文大腦」在 23 個局處全面啟用，臺北市府有 CiviClaw，
-        商業產品也有公文 AI 助理。這些系統接進去的都是同一段：擬稿與送陳前的檢查，
-        沒有一套去動簽核流程。行政院對機密文書與個資另訂了界線。
-      </p>
-      <p class="more">
-        <a href={`${base}ai-official-document/`}>機關導入現況與生成式 AI 規範</a>
-        ・<a href={`${base}product/`}>這套系統做什麼、跟電子公文系統怎麼分工</a>
-      </p>
-    </section>
-
-    <section class="cols">
-      <div>
-        <h2>退件的通常不是內容，是格式</h2>
-        <p>
+    <section class="check">
+      <div class="wrap">
+        <h2>退件的通常不是內容，<span>是格式</span></h2>
+        <ol class="marks">
+          {marks.map((m) => (
+            <li>
+              <p class="quote">{m.before}<mark>{m.hit}</mark>{m.after}</p>
+              <p class="note">{m.note}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="body">
           期望語對上級要用「請鑒核」、對平行機關用「請查照」；日期要民國紀年；
           金額要國字大寫；主旨不能分項。這些規則系統會逐條檢查，
           <a href={`${base}checks/`}>{checkCount} 條檢核</a>全部列出來，不通過會指出哪一條。
           站上每一則範例都跑過同一組檢核，範例怎麼產生、條文怎麼核對，寫在<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
         </p>
       </div>
-      <div>
-        <h2>稿件不會離開機關</h2>
-        <p>
-          送到模型之前，姓名、身分證號、電話、地址會先換成代稱，產出後再還原。
-          去識別化服務不可用的時候，系統改用本機規則引擎組稿，不會把原文送出去。
-          細節寫在<a href={`${base}security/`}>資料處理方式</a>。
-        </p>
+    </section>
+
+    <section class="citizen">
+      <div class="wrap citizen-grid">
+        <figure>
+          <SheetImage id="citizen-certified-letter" sizes="(min-width: 1024px) 34rem, 92vw" />
+          <figcaption>存證信函每頁 {GRID.columns} 格 × {GRID.rows} 行，每格限書一字。</figcaption>
+          <img
+            class="post" src="/img/photo/letterbox-s.webp" srcset="/img/photo/letterbox-s.webp 760w, /img/photo/letterbox.webp 1400w"
+            sizes="(min-width: 1024px) 34rem, 92vw" width="1400" height="933" alt="牛皮紙信封插在門上的投信口" loading="lazy" decoding="async"
+          />
+        </figure>
+        <div>
+          <h2>自己要寫給<span>機關或對方的</span></h2>
+          <p class="body">
+            存證信函、陳情書、申請書 —— 不是承辦，是一般人遇到押金、借款、噪音、補助這些事的時候要寫的。
+            格式一樣有規矩，寫錯一樣會被退。
+          </p>
+          <ul class="rows">
+            {citizenCards.map((e) => (
+              <li>
+                <a href={`${base}citizens/${e.slug}/`}>
+                  <strong>{e.seoTitle}</strong>
+                  <span>{e.lead}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p class="links">
+            <a href={`${base}citizens/`}>看全部民眾書件與存證信函</a>
+            <a href={`${base}citizens/which-route/`}>陳情、訴願、申訴怎麼選</a>
+            <a href={`${base}citizens/certified-letter-guide/`}>存證信函要多少錢、怎麼寄</a>
+          </p>
+        </div>
       </div>
     </section>
 
-    <UniqueContent data={uniqueFor('home')} part="intro" />
-    <UniqueContent data={uniqueFor('home')} part="body" />
+    <section class="amount">
+      <div class="wrap">
+        <h2>金額要寫成國字大寫</h2>
+        <p class="digits" aria-hidden="true">
+          {digits.map((d, i) => <span><b>{d}</b><i>{i}</i></span>)}
+        </p>
+        <div class="amount-foot">
+          <p class="body">
+            零壹貳參肆伍陸柒捌玖，位數是拾佰仟萬億。難的不是這十個字，是中間有零要補幾個、
+            結尾的零要不要寫。核銷的支出憑證大寫是規定，不是慣例。
+          </p>
+          <p class="links">
+            <a href={`${base}numbers/`}>數字大寫對照表與換算</a>
+            <a href={`${base}receipt/`}>領據怎麼寫</a>
+            <a href={`${base}travel-expense/`}>出差旅費報支要點</a>
+            <a href={`${base}usage/`}>公文用語表</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="private">
+      <img
+        class="hand" src="/img/photo/writing-s.webp" srcset="/img/photo/writing-s.webp 760w, /img/photo/writing.webp 1400w"
+        sizes="(min-width: 1024px) 50vw, 100vw" width="1400" height="933" alt="手拿筆在紙上書寫" loading="lazy" decoding="async"
+      />
+      <div class="private-text">
+        <h2>委託、切結、聲明給另一個人或機關</h2>
+        <p class="body">
+          委託別人代辦、向機關切結某件事屬實、跟對方和解、寫張借據，或是公司要開在職與離職證明 ——
+          這幾種都不是公文，沒有中央訂的通案格式。難的是哪一段該寫什麼，
+          以及哪些情況根本不該自己寫。
+        </p>
+        <p class="links">
+          <a href={`${base}private-documents/`}>看全部民間書件</a>
+          <a href={`${base}wills/`}>遺囑為什麼不能代打</a>
+        </p>
+      </div>
+      <ul class="names">
+        {privateCards.map((d) => (
+          <li>
+            <a href={`${base}private-documents/${d.slug}/`}>
+              <span class="big">{docTypeOf(d.key)}</span>
+              <span class="txt">
+                <strong>{d.seoTitle}</strong>
+                <span>{d.lead}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="word">
+      <div class="wrap word-grid">
+        <div>
+          <h2>下載 Word 自己改</h2>
+          <p class="body">
+            函、書函、公告、開會通知單、簽、陳情書、申請書、存證信函內文，
+            以及委託書、授權書、切結書、聲明書、和解書、借據、在職證明書、離職證明書，
+            各一份空白範本，開啟就能改。
+          </p>
+          <p><a class="btn" href={`${base}templates/`}>公文格式 Word 範本下載</a></p>
+        </div>
+        <div class="blanks">
+          {['blank-letter', 'blank-meeting', 'blank-petition'].map((id) => <SheetImage id={id} sizes="(min-width: 1024px) 15rem, 30vw" />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="ai">
+      <div class="wrap ai-grid">
+        <div>
+          <h2>AI 寫公文現在做到哪</h2>
+          <p class="body">
+            雲林縣府與鴻海的「公文大腦」在 23 個局處全面啟用，臺北市府有 CiviClaw，
+            商業產品也有公文 AI 助理。這些系統接進去的都是同一段：擬稿與送陳前的檢查，
+            沒有一套去動簽核流程。行政院對機密文書與個資另訂了界線。
+          </p>
+          <p class="links">
+            <a href={`${base}ai-official-document/`}>機關導入現況與生成式 AI 規範</a>
+            <a href={`${base}product/`}>這套系統做什麼、跟電子公文系統怎麼分工</a>
+          </p>
+        </div>
+        <div>
+          <h2>稿件不會離開機關</h2>
+          <p class="redact" aria-hidden="true">
+            <span>姓名</span><span>身分證號</span><span>電話</span><span>地址</span>
+          </p>
+          <p class="body">
+            送到模型之前，姓名、身分證號、電話、地址會先換成代稱，產出後再還原。
+            去識別化服務不可用的時候，系統改用本機規則引擎組稿，不會把原文送出去。
+            細節寫在<a href={`${base}security/`}>資料處理方式</a>。
+          </p>
+        </div>
+      </div>
+    </section>
 
     <section class="who">
-      <h2>三種使用方式</h2>
-      <div class="cols">
-        <div class="who-card">
-          <h3>機關</h3>
-          <p>鄉鎮市公所、縣市府各處室。由我們開通帳號並配置專屬網址，接上既有稿件庫。</p>
-          <a class="primary" {...agencyApplyLink}>申請試用</a>
+      <div class="wrap">
+        <h2>三種使用方式</h2>
+        <div class="form">
+          <div>
+            <h3>機關</h3>
+            <p>鄉鎮市公所、縣市府各處室。由我們開通帳號並配置專屬網址，接上既有稿件庫。</p>
+            <a class="btn" {...agencyApplyLink}>申請試用</a>
+          </div>
+          <div>
+            <h3>小型受補助單位</h3>
+            <p>社區發展協會、學校家長會、農會、民間團體。核銷公文一樣要照格式，可以自己註冊。</p>
+            <a class="btn line" {...selfRegisterLink}>自助註冊</a>
+          </div>
+          <div>
+            <h3>一般民眾／個人或企業</h3>
+            <p>
+              向機關申請、陳情、申訴；通知另一個人或企業；或是委託、切結、聲明、和解。
+              建立個人工作區即可開始。
+            </p>
+            <a class="btn line" {...selfRegisterLink}>建立個人工作區</a>
+          </div>
         </div>
-        <div class="who-card">
-          <h3>小型受補助單位</h3>
-          <p>社區發展協會、學校家長會、農會、民間團體。核銷公文一樣要照格式，可以自己註冊。</p>
-          <a class="secondary" {...selfRegisterLink}>自助註冊</a>
-        </div>
-        <div class="who-card">
-          <h3>一般民眾／個人或企業</h3>
-          <p>
-            向機關申請、陳情、申訴；通知另一個人或企業；或是委託、切結、聲明、和解。
-            建立個人工作區即可開始。
-          </p>
-          <a class="primary" {...selfRegisterLink}>建立個人工作區</a>
-        </div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <div class="wrap notes-grid">
+        {unique.scenario?.length > 0 && (
+          <div id="u-when" class="when">
+            <h2>{unique.headings?.scenario ?? '什麼時候用這一份'}</h2>
+            {unique.scenario.map((p) => <p class="body">{p}</p>)}
+          </div>
+        )}
+        {unique.compare?.length > 0 && (
+          <div id="u-compare" class="compare">
+            <h2>{unique.headings?.compare ?? '跟相近的文件差在哪'}</h2>
+            {unique.compare.map((c, i) => (
+              <details open={i === 0}>
+                <summary>{c.with}</summary>
+                <p class="body">{c.diff}{c.href && <a href={local(c.href)}>看{c.with}</a>}</p>
+              </details>
+            ))}
+          </div>
+        )}
+        {unique.faq?.length > 0 && (
+          <div id="u-faq" class="faq">
+            <h2>{unique.headings?.faq ?? '常見問題'}</h2>
+            <div class="qas">
+              {unique.faq.map((f) => (
+                <div>
+                  <h3>{f.q}</h3>
+                  <p class="body">{f.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   </main>
-  <SiteFooter />
+  <DeskFooter />
 </BaseLayout>
 
+<script>
+  // 橫列的前後按鈕：沒有 JS 時照樣能左右捲，按鈕才需要 JS，所以預設藏著。
+  const rail = document.querySelector('.rail');
+  const step = document.querySelector('.step');
+  if (rail && step) {
+    step.hidden = false;
+    step.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      rail.scrollBy({ left: Number(b.dataset.step) * rail.clientWidth * 0.8, behavior: calm ? 'auto' : 'smooth' });
+    });
+  }
+</script>
+
 <style>
-  main {
-    max-width: 64rem;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
+  .wrap { max-width: 80rem; margin-inline: auto; padding-inline: 1.25rem; }
+  p { margin: 0; }
+  ul, ol { list-style: none; margin: 0; padding: 0; }
+  h1, h2 { font-family: var(--font-head); font-weight: 900; margin: 0; text-wrap: balance; }
+  h2 { font-size: var(--text-xl); line-height: 1.3; }
+  h1 span, h2 span { display: inline-block; }
+  .body { font-size: var(--text-sm); line-height: 1.7; color: var(--color-ink-soft); }
+  section { padding-block: 2.5rem; }
+  a:focus-visible, summary:focus-visible, .rail:focus-visible, .step button:focus-visible {
+    outline: 3px solid var(--color-accent); outline-offset: 3px;
   }
-  section + section {
-    margin-top: 4rem;
+
+  .btn {
+    display: inline-flex; align-items: center; min-height: 3rem; padding: 0.5rem 1.125rem;
+    background: var(--color-accent); color: var(--color-white); font-size: var(--text-sm); font-weight: 700;
+    text-decoration: none; line-height: 1.3; border: 2px solid var(--color-accent);
   }
-  .hero h1 {
-    font-size: var(--text-2xl);
-    line-height: 1.3;
+  .btn:hover { background: var(--color-accent-dark); border-color: var(--color-accent-dark); color: var(--color-white); }
+  .btn.ghost { background: transparent; border-color: var(--color-on-dark); }
+  .btn.ghost:hover { background: var(--color-white); color: var(--color-primary); }
+  .btn.line { background: transparent; border-color: var(--color-primary); color: var(--color-primary); }
+  .btn.line:hover { background: var(--color-primary); color: var(--color-white); }
+
+  .links { display: grid; gap: 0.25rem; margin-top: 1.25rem; font-size: var(--text-sm); }
+  .links a { padding-block: 0.375rem; text-underline-offset: 0.25em; }
+
+  /* ── 首屏：墨青桌面上攤一張公文，頁籤就是卷宗的側標 ── */
+  .hero { background: var(--color-primary); color: var(--color-white); padding-block: 1.5rem 2.5rem; }
+  .hero h1 { font-size: var(--text-2xl); line-height: 1.28; }
+  .hero-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .hero .hero-links .btn { padding-inline: 0.75rem; font-size: var(--text-xs); min-height: 2.75rem; }
+  .wide { display: none; }
+  .desk-top { margin-top: 1.25rem; position: relative; }
+  .r { position: absolute; opacity: 0; pointer-events: none; }
+  .tabs { display: flex; gap: 2px; align-items: flex-end; }
+  .t {
+    flex: 1 1 auto; text-align: center; cursor: pointer; white-space: nowrap;
+    font-family: var(--font-kai); font-size: var(--text-xs); line-height: 1.2; padding: 0.625rem 0.25rem;
+    background: var(--color-primary-a60); color: var(--color-white); box-shadow: inset 0 0 0 1px var(--color-on-dark);
   }
-  .hero p {
-    font-size: var(--text-base);
-    line-height: 1.9;
-    color: var(--color-ink-soft);
-    max-width: 44rem;
-    margin-top: 1rem;
+  .t:hover { background: var(--color-white-a20); }
+  .r1:checked ~ .tabs .t1, .r2:checked ~ .tabs .t2, .r3:checked ~ .tabs .t3,
+  .r4:checked ~ .tabs .t4, .r5:checked ~ .tabs .t5 {
+    background: var(--color-white); color: var(--color-text); box-shadow: none; padding-block: 0.75rem;
   }
-  .section-lead {
-    font-size: var(--text-sm);
-    line-height: 1.9;
-    color: var(--color-ink-soft);
-    max-width: 44rem;
-    margin-bottom: 1.25rem;
+  .r1:focus-visible ~ .tabs .t1, .r2:focus-visible ~ .tabs .t2, .r3:focus-visible ~ .tabs .t3,
+  .r4:focus-visible ~ .tabs .t4, .r5:focus-visible ~ .tabs .t5 { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  .pane { display: none; }
+  .r1:checked ~ .p1, .r2:checked ~ .p2, .r3:checked ~ .p3, .r4:checked ~ .p4, .r5:checked ~ .p5 { display: block; }
+  .crop { height: 29rem; overflow: hidden; background: var(--color-white); }
+  .open {
+    display: grid; gap: 0.125rem; padding: 0.75rem 1.125rem; text-decoration: none; font-size: var(--text-xs);
+    background: var(--color-paper); color: var(--color-primary); border-top: 1px dashed var(--color-ink-muted);
   }
-  h2 {
-    font-size: var(--text-xl);
-    margin-bottom: 1rem;
+  .open strong { font-size: var(--text-sm); line-height: 1.4; color: var(--color-text); }
+  .open span { text-decoration: underline; text-underline-offset: 0.25em; }
+  .hero-text { margin-top: 1.5rem; }
+  .hero-text p { font-size: var(--text-sm); line-height: 1.8; color: var(--color-on-dark); }
+  .hero-more { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.75rem; }
+  .hero-more a { color: var(--color-white); text-underline-offset: 0.25em; }
+
+  /* ── 橫列：整張公文排出來看 ── */
+  .bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; }
+  .all { font-size: var(--text-sm); text-underline-offset: 0.25em; }
+  .step { display: none; margin-inline-start: auto; }
+  .step button {
+    font-size: var(--text-lg); line-height: 1; width: 3.25rem; height: 2.75rem; cursor: pointer;
+    background: transparent; color: var(--color-primary); border: 2px solid var(--color-primary);
   }
-  h3 {
-    font-size: var(--text-lg);
-    margin-bottom: 0.5rem;
+  .step button + button { border-inline-start: 0; }
+  .step button:hover { background: var(--color-primary); color: var(--color-white); }
+  main .rail {
+    display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity;
+    padding: 1.5rem max(1.25rem, calc((100vw - 80rem) / 2 + 1.25rem)) 1rem;
+    scroll-padding-inline: max(1.25rem, calc((100vw - 80rem) / 2 + 1.25rem));
   }
-  p {
-    font-size: var(--text-base);
-    line-height: 1.9;
+  .rail li { flex: 0 0 15rem; scroll-snap-align: start; }
+  .rail a { display: block; color: var(--color-text); text-decoration: none; }
+  .rail :global(.sheet) { border: 1px solid var(--color-line); box-shadow: var(--shadow-card); }
+  .rail a:hover :global(.sheet) { border-color: var(--color-primary); }
+  .kind { display: block; margin-top: 0.875rem; font-family: var(--font-kai); font-size: var(--text-sm); color: var(--color-accent-dark); line-height: 1.3; }
+  .rail strong { display: block; font-size: var(--text-sm); line-height: 1.45; margin-top: 0.25rem; }
+  .rail a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .rail .lead { display: block; text-wrap: pretty; font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-soft); margin-top: 0.375rem; }
+
+  /* ── 批改：公文原句放大，朱筆圈出被檢查的地方 ── */
+  .check { background: var(--color-paper); }
+  main .marks { margin-block: 1.25rem 1.5rem; }
+  .marks li { padding-block: 0.875rem; border-bottom: 1px solid var(--color-line); }
+  .quote { font-family: var(--font-kai); font-size: var(--text-lg); line-height: 1.75; }
+  .quote mark {
+    background: none; color: inherit; white-space: nowrap; padding: 0.05em 0.3em; margin-inline: 0.1em;
+    border: 3px solid var(--color-accent); border-radius: 48% 52% 55% 45% / 60% 48% 52% 40%;
   }
-  .cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    margin-top: 1.5rem;
+  .note { font-size: var(--text-sm); font-weight: 700; color: var(--color-accent-dark); line-height: 1.5; }
+  .note::before { content: '└ '; }
+
+  /* ── 民眾：格線紙 ── */
+  .citizen-grid { display: grid; gap: 1.5rem; }
+  .citizen-grid > div { order: -1; }
+  figure { margin: 0; }
+  figure { --ratio: 1.06; --zoom: 1.12; --shift: 0.05; }
+  figure :global(.sheet) { border: 1px solid var(--color-line); }
+  figcaption { font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-soft); margin-top: 0.5rem; }
+  .post { display: block; width: 100%; height: auto; aspect-ratio: 2.7; object-fit: cover; object-position: 50% 48%; margin-top: 1rem; }
+  .citizen .body { margin-top: 0.75rem; }
+  main .rows { margin-top: 1rem; border-top: 2px solid var(--color-primary); }
+  .rows a { display: block; padding-block: 0.75rem; border-bottom: 1px solid var(--color-line); text-decoration: none; color: var(--color-text); }
+  .rows strong { display: block; font-size: var(--text-sm); line-height: 1.5; color: var(--color-primary); }
+  .rows a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .rows span { display: block; font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-soft); }
+
+  /* ── 國字大寫：字就是圖 ── */
+  .amount { background: var(--color-accent-dark); color: var(--color-white); }
+  .digits { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem 0; margin-block: 1.25rem; }
+  .digits span { display: grid; justify-items: center; }
+  .digits b { font-family: var(--font-kai); font-weight: 400; font-size: clamp(3.5rem, 8.4vw, 7rem); line-height: 1.05; }
+  .digits i { font-style: normal; font-size: var(--text-xs); line-height: 1.4; }
+  .amount .body, .amount a { color: var(--color-white); }
+  .amount .links { grid-template-columns: auto auto; justify-content: start; column-gap: 1.5rem; }
+
+  /* ── 民間書件：照片＋書件名稱當標題字 ── */
+  .private { padding-block: 0; display: grid; }
+  .hand { width: 100%; height: 15rem; object-fit: cover; object-position: 60% 40%; display: block; }
+  .private-text { padding: 2rem 1.25rem 0; }
+  .private-text .body { margin-top: 0.75rem; }
+  main .names { padding: 1.25rem 1.25rem 3rem; }
+  .names a { display: block; padding-block: 0.875rem; border-top: 1px solid var(--color-line); text-decoration: none; color: var(--color-text); }
+  .big { display: block; font-family: var(--font-kai); font-size: var(--text-xl); line-height: 1.3; color: var(--color-primary); }
+  .names strong { display: block; font-size: var(--text-sm); line-height: 1.5; }
+  .names a:hover strong { text-decoration: underline; text-underline-offset: 0.2em; }
+  .txt > span { display: block; font-size: var(--text-xs); line-height: 1.6; color: var(--color-ink-soft); }
+
+  /* ── Word：空白範本 ── */
+  .word { background: var(--color-primary); color: var(--color-white); padding-bottom: 0; }
+  .word .body { color: var(--color-on-dark); margin-block: 0.75rem 1.25rem; }
+  .blanks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.625rem; margin-top: 2rem; align-items: end; }
+  .blanks { --ratio: 1.12; --zoom: 1.5; --shift: 0.08; }
+
+  /* ── AI 與資料處理 ── */
+  .ai { background: var(--color-paper); }
+  .ai-grid { display: grid; gap: 2.5rem; }
+  .ai .body { margin-top: 0.75rem; }
+  .redact { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .redact span {
+    font-family: var(--font-kai); font-size: var(--text-sm); line-height: 1.4; padding: 0.25rem 1rem;
+    background: var(--color-text); color: var(--color-white);
   }
-  .primary {
-    font-size: var(--text-base);
-    background: var(--color-accent);
-    color: var(--color-white);
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.375rem;
-    text-decoration: none;
-    justify-self: start;
+
+  /* ── 三種使用方式：表單格線 ── */
+  .form { margin-top: 1.25rem; border: 2px solid var(--color-text); background: var(--color-white); }
+  .form > div { padding: 1.125rem; }
+  .form > div + div { border-top: 1px solid var(--color-text); }
+  .form h3 { margin: 0; font-family: var(--font-kai); font-weight: 400; font-size: var(--text-lg); line-height: 1.35; }
+  .form p { font-size: var(--text-xs); line-height: 1.7; color: var(--color-ink-soft); margin-block: 0.375rem 0.875rem; }
+
+  /* ── 補充說明 ── */
+  .notes { background: var(--color-paper); }
+  .notes-grid { display: grid; gap: 2.5rem; }
+  .when .body { margin-top: 0.75rem; }
+  .compare details { border-bottom: 1px solid var(--color-line); }
+  .compare h2 { margin-bottom: 0.5rem; }
+  summary { cursor: pointer; font-size: var(--text-sm); font-weight: 700; padding-block: 0.75rem; color: var(--color-primary); }
+  .compare .body { padding-bottom: 1rem; }
+  .compare .body a { display: inline-block; margin-inline-start: 0.5rem; }
+  .faq h3 { margin: 1.25rem 0 0.25rem; font-size: var(--text-sm); line-height: 1.5; }
+
+  /* 手機：四種書件左右滑 */
+  @media not all and (min-width: 640px) {
+    main .names { display: flex; gap: 1.25rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1.25rem; padding-bottom: 2.5rem; }
+    .names li { flex: 0 0 16.5rem; scroll-snap-align: start; }
+    .names a { height: 100%; border-top: 3px solid var(--color-primary); }
+    .big { font-size: var(--text-2xl); }
   }
-  .primary:hover {
-    background: var(--color-accent-dark);
-  }
-  .secondary {
-    font-size: var(--text-sm);
-    color: var(--color-primary);
-  }
-  .cards {
-    list-style: none;
-    display: grid;
-    gap: 1rem;
+  @media (min-width: 640px) {
+    figure { --ratio: 0.8; }
+    .t { flex: 0 0 auto; padding-inline: 1rem; font-size: var(--text-sm); }
+    .hero .hero-links .btn { font-size: var(--text-sm); padding-inline: 1.125rem; }
+    .wide { display: inline; }
+    .names { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+    .form > div { display: grid; grid-template-columns: 13rem 1fr auto; gap: 1.5rem; align-items: center; padding: 1.25rem 1.5rem; }
+    .form p { margin: 0; }
   }
   @media (min-width: 768px) {
-    .cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    section { padding-block: 4.5rem; }
+    .body { line-height: 1.85; }
+    .wrap { padding-inline: 2rem; }
+    .crop { height: 38rem; }
+    .step { display: flex; }
+    .rail li { flex-basis: 19rem; }
+    main .rail { padding-inline: max(2rem, calc((100vw - 80rem) / 2 + 2rem)); scroll-padding-inline: max(2rem, calc((100vw - 80rem) / 2 + 2rem)); }
+    .marks li { display: grid; grid-template-columns: 1fr 14rem; gap: 2rem; align-items: center; }
+    .quote { font-size: var(--text-xl); line-height: 1.6; }
+    .note::before { content: '← '; }
+    .hand { height: 24rem; }
+    .private-text { padding: 3rem 2rem 0; }
+    main .names { padding: 1.5rem 2rem 4rem; }
+    .qas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
   }
   @media (min-width: 1024px) {
-    .who .cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .cards a {
-    display: grid;
-    gap: 0.5rem;
-    height: 100%;
-    padding: 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.5rem;
-    background: var(--color-white);
-    text-decoration: none;
-    color: var(--color-text);
-  }
-  .cards a:hover {
-    box-shadow: var(--shadow-card-hover);
-    border-color: var(--color-primary);
-  }
-  .doc-type {
-    font-size: var(--text-xs);
-    color: var(--color-primary);
-  }
-  .title {
-    font-size: var(--text-lg);
-    font-weight: 700;
-  }
-  .lead-sm {
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-    line-height: 1.7;
-  }
-  .more {
-    margin-top: 1rem;
-    font-size: var(--text-sm);
-  }
-  .cols {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (min-width: 768px) {
-    .cols {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .who-card {
-    padding: 1.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.5rem;
-    background: var(--color-white);
-    display: grid;
-    gap: 1rem;
-    align-content: start;
+    .hero { padding-block: 3.5rem 0; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) min(43rem, 54%); grid-template-rows: auto 1fr; column-gap: clamp(2rem, 4vw, 4rem); }
+    .hero-head { grid-column: 1; padding-top: 3.5rem; }
+    .hero h1 { font-size: clamp(2.5rem, 3.4vw, 3rem); line-height: 1.25; }
+    .hero-links { margin-top: 2rem; }
+    .desk-top { grid-column: 2; grid-row: 1 / 3; margin-top: 0; }
+    .crop { height: 41rem; }
+    .hero-text { grid-column: 1; margin-top: 2.5rem; padding-bottom: 3rem; }
+    .check .wrap { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); column-gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+    .check h2 { grid-column: 1; }
+    main .marks { grid-column: 2; grid-row: 1 / 3; margin: 0; border-top: 2px solid var(--color-accent-dark); }
+    .check .body { margin-top: 1.5rem; }
+    .citizen-grid { grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+    .citizen-grid > div { order: 0; }
+    figure { --ratio: 0.92; }
+    .digits { grid-template-columns: repeat(10, 1fr); margin-block: 2rem; }
+    .amount-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+    .amount .links { margin-top: 0; }
+    .private { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+    .hand { height: 27rem; object-position: 55% 45%; }
+    .private-text { grid-column: 1; padding: 2.5rem 4rem 4.5rem max(2rem, calc((100vw - 80rem) / 2 + 2rem)); }
+    main .names { grid-column: 2; grid-row: 1 / 3; display: grid; grid-template-columns: 1fr; align-content: center; padding: 3rem max(2rem, calc((100vw - 80rem) / 2 + 2rem)) 3rem 4rem; }
+    .names li:first-child a { border-top: 0; }
+    .names a { padding-block: 1.5rem; }
+    .big { font-size: var(--text-2xl); margin-bottom: 0.25rem; }
+    .word-grid { display: grid; grid-template-columns: 26rem 1fr; gap: 5rem; align-items: end; }
+    .word-grid > div:first-child { padding-bottom: 4.5rem; }
+    .blanks { gap: 1.25rem; margin-top: 0; }
+    .ai-grid { grid-template-columns: 1fr 1fr; gap: 5rem; }
+    .form > div { grid-template-columns: 18rem 1fr 14rem; padding: 1.75rem 2rem; }
+    .form .btn { justify-content: center; }
+    .form p { font-size: var(--text-sm); }
+    .notes-grid { grid-template-columns: 1fr 1fr; gap: 4rem 5rem; }
+    .faq { grid-column: 1 / 3; }
   }
 </style>

@@ -26,6 +26,7 @@ const PAIRS = [
   ['按鈕白字於朱磚', 'white', 'accent'],
   ['按鈕白字於朱磚 hover', 'white', 'accent-dark'],
   ['skip link 白字於墨青', 'white', 'primary'],
+  ['批註朱磚深於白', 'accent-dark', 'white'],
   ['檢核 critical', 'critical', 'white'],
   ['檢核 warn', 'warn', 'white'],
   ['檢核 pass', 'pass', 'white'],

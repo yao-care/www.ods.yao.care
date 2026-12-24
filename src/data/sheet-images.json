@@ -1,0 +1,101 @@
+{
+  "grant-settlement": {
+    "alt": "函範例整頁版面：補助經費核銷公文範例"
+  },
+  "subsidy-application": {
+    "alt": "函範例整頁版面：申請中央補助計畫公文範例"
+  },
+  "road-repair": {
+    "alt": "函範例整頁版面：民眾陳情轉請權責單位處理公文範例"
+  },
+  "noise-petition-reply": {
+    "alt": "書函範例整頁版面：民眾陳情案函復範例"
+  },
+  "meeting-notice": {
+    "alt": "開會通知單範例整頁版面：開會通知單範例"
+  },
+  "open-burning-notice": {
+    "alt": "公告範例整頁版面：行政公告範例"
+  },
+  "procurement-sign": {
+    "alt": "簽範例整頁版面：採購公文範例"
+  },
+  "low-income-review": {
+    "alt": "函範例整頁版面：社會救助資格審查結果通知範例"
+  },
+  "merit-award-sign": {
+    "alt": "簽範例整頁版面：敘獎簽呈範例"
+  },
+  "travel-expense-sign": {
+    "alt": "簽範例整頁版面：出差旅費報支簽呈範例"
+  },
+  "asset-disposal-sign": {
+    "alt": "簽範例整頁版面：財產報廢簽呈範例"
+  },
+  "activity-plan-sign": {
+    "alt": "簽範例整頁版面：內部簽呈範例"
+  },
+  "construction-acceptance": {
+    "alt": "函範例整頁版面：工程驗收結果報請備查公文範例"
+  },
+  "tender-announcement": {
+    "alt": "公告範例整頁版面：工程招標公告範例"
+  },
+  "subsidy-payment-request": {
+    "alt": "函範例整頁版面：補助款請款公文範例"
+  },
+  "annual-work-plan": {
+    "alt": "函範例整頁版面：陳報年度工作計畫公文範例"
+  },
+  "application-rejected-reply": {
+    "alt": "函範例整頁版面：申請案不予受理函復範例"
+  },
+  "case-transfer-memo": {
+    "alt": "書函範例整頁版面：非權責案件移文書函範例"
+  },
+  "overdue-reminder-memo": {
+    "alt": "書函範例整頁版面：催辦公文範例（逾期未復）"
+  },
+  "venue-loan-memo": {
+    "alt": "書函範例整頁版面：借用場地公文範例"
+  },
+  "volunteer-recruit-notice": {
+    "alt": "公告範例整頁版面：志工招募公告範例"
+  },
+  "site-survey-notice": {
+    "alt": "開會通知單範例整頁版面：會勘通知單範例"
+  },
+  "citizen-petition-noise": {
+    "alt": "陳情書範例整頁版面：陳情書範例"
+  },
+  "citizen-subsidy-application": {
+    "alt": "申請書範例整頁版面：申請書範例"
+  },
+  "citizen-certified-letter": {
+    "alt": "存證信函範例整頁版面：存證信函範例"
+  },
+  "citizen-certified-letter-debt": {
+    "alt": "存證信函範例整頁版面：存證信函範例"
+  },
+  "private-power-of-attorney-vehicle": {
+    "alt": "委託書範例整頁版面：汽車過戶委託書範本"
+  },
+  "private-affidavit-lost-document": {
+    "alt": "切結書範例整頁版面：證件遺失切結書範本"
+  },
+  "private-separation-certificate": {
+    "alt": "服務證明書範例整頁版面：非自願離職證明書範本"
+  },
+  "private-loan-iou": {
+    "alt": "借據範例整頁版面：借據範本 Word 下載"
+  },
+  "blank-letter": {
+    "alt": "函空白範本的版面"
+  },
+  "blank-meeting": {
+    "alt": "開會通知單空白範本的版面"
+  },
+  "blank-petition": {
+    "alt": "陳情書空白範本的版面"
+  }
+}

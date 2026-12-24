@@ -1,0 +1,11 @@
+{
+  "photos": [
+    {"file": "public/img/photo/writing.webp, writing-s.webp", "source": "https://www.shopify.com/stock-photos/photos/calligraphy-artist-writing-with-pen", "author": "Matthew Henry（Burst）", "license": "Burst Some Rights Reserved", "licenseUrl": "https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved", "attributionRequired": false, "usedIn": "首頁「委託、切結、聲明給另一個人或機關」", "edits": "縮小、轉 webp、CSS 裁切"},
+    {"file": "public/img/photo/letterbox.webp, letterbox-s.webp", "source": "https://www.shopify.com/stock-photos/photos/mail-in-a-letterbox", "author": "Aelis Harris（Burst）", "license": "Burst Some Rights Reserved", "licenseUrl": "https://www.shopify.com/stock-photos/licenses/shopify-some-rights-reserved", "attributionRequired": false, "usedIn": "首頁「自己要寫給機關或對方的」", "edits": "縮小、轉 webp、CSS 裁切"}
+  ],
+  "documents": {"file": "public/img/sheets/*.webp（33 份，各兩種尺寸）", "source": "站上既有範例內容，用 scripts/gen-sheet-images.mjs 依 gov-format.json 排版截圖", "note": "圖上標「範例」或「空白範本」；姓名、縣市、村名、公司名、文號數字以○代替"},
+  "fonts": [
+    {"file": "public/fonts/ods-kai.woff2", "source": "https://data.gov.tw/dataset/5961", "author": "數位發展部 CNS11643 全字庫正楷體 TW-Kai", "license": "SIL OFL 1.1（與政府資料開放授權條款擇一，採 OFL）", "usedIn": "公文版面、書件名稱、國字大寫"},
+    {"file": "public/fonts/ods-head.woff2", "source": "https://github.com/notofonts/noto-cjk", "author": "Noto Sans CJK TC Black", "license": "SIL OFL 1.1", "usedIn": "h1、h2、站名"}
+  ]
+}

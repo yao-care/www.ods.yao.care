@@ -1,0 +1,163 @@
+---
+/** 看得懂的公文版面（HTML 文字，不是圖）。欄位順序與內容見 src/data/sheet.js。 */
+import { sheetLines, noticeSheet } from '../data/sheet.js';
+
+const { draft, meeting } = Astro.props;
+const isNotice = draft.document_family === 'notice';
+const notice = isNotice ? noticeSheet(draft) : null;
+const lines = isNotice ? [] : sheetLines(draft, meeting);
+---
+
+<div class:list={['paper', { grid: isNotice }]}>
+  <span class="specimen">範例</span>
+  {notice ? (
+    <>
+      <p class="agency_title">存證信函</p>
+      <p class="meta">寄件人　{notice.sender}</p>
+      <p class="meta">收件人　{notice.receiver}</p>
+      <div class="cells">
+        {notice.paragraphs.map((t) => <p>{t}</p>)}
+      </div>
+    </>
+  ) : (
+    lines.map((l) => (
+      <p class={l.s}>{l.label && <span class="label">{l.label}</span>}<span>{l.text.replaceAll('　　', '　')}</span></p>
+    ))
+  )}
+</div>
+
+<style>
+  .paper {
+    position: relative;
+    background: var(--color-white);
+    color: var(--color-text);
+    font-family: var(--font-kai);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    padding: 1.25rem 1.125rem 2rem;
+  }
+  .paper p {
+    margin: 0;
+    display: flex;
+  }
+  .label {
+    flex: none;
+  }
+  .specimen {
+    position: absolute;
+    left: 1.125rem;
+    top: 1.125rem;
+    border: 2px solid var(--color-accent-dark);
+    color: var(--color-accent-dark);
+    font-size: var(--text-xs);
+    line-height: 1;
+    padding: 0.375rem 0.375rem 0.375rem 0.5rem;
+    letter-spacing: 0.15em;
+  }
+  .paper .archive_no,
+  .paper .retention,
+  .paper .agency_address,
+  .paper .contact,
+  .paper .meta,
+  .paper .issue_date,
+  .paper .issue_no,
+  .paper .speed,
+  .paper .classification,
+  .paper .attachment,
+  .paper .attendees,
+  .paper .observers,
+  .paper .copy_to,
+  .paper .cc_to,
+  .paper .signature {
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+  .paper .archive_no,
+  .paper .retention {
+    margin-inline-start: 58%;
+  }
+  .paper .agency_address,
+  .paper .contact {
+    display: none;
+  }
+  .paper .agency_title,
+  .paper .sign_title {
+    font-size: var(--text-lg);
+    line-height: 1.4;
+    margin-block: 0.75rem 0.5rem;
+  }
+  .paper .agency_title {
+    justify-content: center;
+  }
+  .paper .issue_date,
+  .paper .copy_to,
+  .paper .signature {
+    margin-top: 0.5rem;
+  }
+  .paper .subject,
+  .paper .meeting_topic {
+    margin-top: 0.75rem;
+  }
+  .paper .item {
+    padding-inline-start: 1em;
+  }
+  .paper .issue_no {
+    word-break: break-all;
+  }
+  .paper .seal {
+    justify-content: flex-end;
+    padding-block: 1rem;
+    color: var(--color-ink-soft);
+  }
+  .grid .agency_title {
+    letter-spacing: 0.4em;
+    margin-top: 2.25rem;
+  }
+  /* 存證信函每格一字：字寬 1em、欄寬 1.4em，格線與字距同一個單位，換字級也對得上 */
+  .cells {
+    --cell: 1.4em;
+    margin-top: 0.75rem;
+    width: calc(var(--cell) * 11 + 1px);
+    margin-inline: auto;
+    line-height: var(--row);
+    --row: 1.9em;
+    letter-spacing: 0.4em;
+    background-image:
+      repeating-linear-gradient(to right, var(--color-accent) 0 1px, transparent 1px var(--cell)),
+      repeating-linear-gradient(to bottom, var(--color-accent) 0 1px, transparent 1px var(--row));
+    border-bottom: 1px solid var(--color-accent);
+    border-inline-end: 1px solid var(--color-accent);
+  }
+  .paper .cells p {
+    display: block;
+    padding-inline-start: 0.2em;
+    margin-inline-end: -0.4em;
+    line-break: anywhere;
+    word-break: break-all;
+    font-feature-settings: 'halt' 0;
+    text-spacing-trim: space-all;
+  }
+  @media (min-width: 640px) {
+    .cells {
+      width: calc(var(--cell) * 17 + 1px);
+    }
+  }
+  @media (min-width: 768px) {
+    .paper {
+      font-size: var(--text-base);
+      padding: 2rem 3rem 3rem;
+    }
+    .specimen {
+      left: 2rem;
+      top: 2rem;
+    }
+    .paper .archive_no,
+    .paper .retention {
+      margin-inline-start: 66%;
+    }
+    .paper .agency_title,
+    .paper .sign_title {
+      font-size: var(--text-xl);
+    }
+  }
+</style>

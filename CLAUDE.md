@@ -835,3 +835,15 @@ canonical 與宣告一致、robots／抓取全正常；GSC 每日曝光 09-28～
   有真人審稿之前，那一節不要改寫成有。
 - 作者／審稿人資料在 `src/data/editorial.js`（`Byline.astro` 顯示、BaseLayout 補 JSON-LD），**空值不顯示，目前刻意全空**。
   只能填用戶提供、真實存在、同意具名的人；**不得捏造姓名、頭銜或證照**。
+
+## 2026-12 改版（首頁、`/cases/`、頁首頁尾）
+
+- 新頁首頁尾是 `DeskHeader.astro`／`DeskFooter.astro`，**目前只有首頁與 `/cases/` 用**；
+  其他頁仍用 `SiteHeader`／`SiteFooter`，產出的 HTML 必須與改版前逐字相同（`/templates/` 有實驗在跑）。
+  因此改版的 token（`--color-paper`、`--color-on-dark`、`--font-kai`、`--font-head`）暫放在 `DeskHeader`，
+  不要先搬進 `variables.css` —— 那支一動，每一頁引用的 css 檔名都會變。導覽項目在切換前兩份要一起改。
+- 自架字型是**子集**（`scripts/gen-fonts.py`，黑體給 h1／h2 與站名、楷體給公文版面）。改了這兩頁的標題或範例後重跑；
+  沒重跑不會缺字，只是新字落回系統字型。
+- 公文縮圖 `public/img/sheets/` 與清單 `src/data/sheet-images.json` 由 `scripts/gen-sheet-images.mjs` 產生、要 commit。
+  **重烘案例資料或新增公文案例後要重跑**：缺圖會擋 build，內容過期不會有任何警告。
+- 照片與字型的來源、授權：`docs/design-2026-12-credits.json`。

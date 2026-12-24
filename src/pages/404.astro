@@ -30,8 +30,9 @@ const ROUTES = [
   description="這個網址不存在或已經移動。從公文範例庫、民眾書件、Word 範本下載重新找起。"
   heading="找不到這一頁"
   lead="這個網址不存在，或內容已經搬過位置。下面幾個是站上最常被用到的入口。"
+  sheets={['blank-letter']}
 >
-  <ul class="routes">
+  <ul class="in-files routes">
     {ROUTES.map((r) => (
       <li>
         <a href={r.href}>{r.name}</a>
@@ -40,35 +41,8 @@ const ROUTES = [
     ))}
   </ul>
 
-  <p class="note">
+  <p class="in-note">
     確定這個網址以前是通的？寄到 <a href="mailto:service@yao.care">service@yao.care</a> 告訴我們，
     我們把它接回正確的位置。
   </p>
 </ArticlePage>
-
-<style>
-  .routes {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 1rem;
-    margin-block: 2rem;
-  }
-  .routes li {
-    display: grid;
-    gap: 0.25rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.375rem;
-    background: var(--color-white);
-  }
-  .routes span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-    margin-top: 2rem;
-  }
-</style>

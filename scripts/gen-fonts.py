@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """產生自架字型子集 public/fonts/ods-{kai,mark,head}.woff2（產物進版控，CI 不跑）。
 
-只收首頁與 /cases/ 真的用到的字：公文版面（楷體）與 h1／h2 標題（黑體）。
+主檔只收首頁與 /cases/ 真的用到的字：公文版面（楷體）與 h1／h2 標題（黑體）。
 之後新增的字若不在子集裡，會個別落回系統字型，不會缺字；改了標題或範例後重跑即可。
 
-  python3 scripts/gen-fonts.py <TW-Kai.ttf> <NotoSansCJKtc-Black.otf> <html 檔或目錄 …>
+  python3 scripts/gen-fonts.py <TW-Kai.ttf> <NotoSansCJKtc-Black.otf> <html 檔 …>
+
+內頁多用到的字另切 ods-{kai,head}-<n>.woff2，依「出現在幾頁」分檔、各帶 unicode-range，
+瀏覽器只下載那一頁用得到的檔；@font-face 由本支寫進 global.css 的標記區。字表先用
+scripts/collect-font-chars.mjs 從 build 產物量出來：
+
+  python3 scripts/gen-fonts.py <TW-Kai.ttf> <NotoSansCJKtc-Black.otf> --inner <字表.json>
 
 來源與授權：
 - 楷體：數位發展部 CNS11643 全字庫正楷體 TW-Kai（SIL OFL 1.1）https://data.gov.tw/dataset/5961
@@ -46,6 +52,40 @@ class P(HTMLParser):
 
 
 kai_src, head_src, *pages = sys.argv[1:]
+
+
+def subset(src, chars, out):
+    subprocess.run([sys.executable, '-m', 'fontTools.subset', src, f'--text={"".join(sorted(chars))}', f'--output-file={out}',
+                    '--flavor=woff2', '--layout-features=*', '--no-hinting', '--desubroutinize'], check=True)
+    print(out, len(chars), '字', Path(out).stat().st_size // 1024, 'KB')
+
+
+if pages[0] == '--inner':
+    import json
+    from fontTools.ttLib import TTFont
+    data = json.loads(Path(pages[1]).read_text('utf-8'))['inner']
+    # 每檔的下限頁數：常見字一檔、其餘越少見越後面
+    CUTS = {'kai': (10, 4, 2, 1), 'head': (6, 1)}
+    faces = []
+    for name, src, family, weight in (('kai', kai_src, 'ODS Kai', ''), ('head', head_src, 'ODS Head', '\n  font-weight: 700 900;')):
+        have = {chr(c) for c in TTFont(f'public/fonts/ods-{name}.woff2').getBestCmap()}
+        full = {chr(c) for c in TTFont(src).getBestCmap()}
+        left = {c: n for c, n in data[name].items() if c not in have and c in full}
+        for i, low in enumerate(CUTS[name], 2):
+            chars = {c for c, n in left.items() if n >= low}
+            left = {c: n for c, n in left.items() if c not in chars}
+            if not chars:
+                continue
+            out = f'ods-{name}-{i}.woff2'
+            subset(src, chars, f'public/fonts/{out}')
+            ranges = ', '.join(f'U+{ord(c):X}' for c in sorted(chars))
+            faces.append(f"@font-face {{\n  font-family: '{family}';\n  src: url('/fonts/{out}') format('woff2');{weight}\n  font-display: swap;\n  unicode-range: {ranges};\n}}")
+    css = Path('src/styles/global.css')
+    text = css.read_text('utf-8')
+    a, b = '/* 內頁字型：開始（gen-fonts.py 產生） */', '/* 內頁字型：結束 */'
+    head, rest = text.split(a)
+    css.write_text(head + a + '\n' + '\n'.join(faces) + '\n' + b + rest.split(b, 1)[1], 'utf-8')
+    sys.exit()
 p = P()
 for page in pages:
     text = Path(page).read_text('utf-8')
@@ -54,7 +94,4 @@ for page in pages:
 base = set('0123456789０１２３４５６７８９，。、：；「」（）○　一二三四五六七八九十')
 for name, src, chars in (('kai', kai_src, p.kai | base), ('mark', kai_src, {'公'}), ('head', head_src, p.head | base)):
     chars = {c for c in chars if c.strip() or c in ' 　'}
-    out = f'public/fonts/ods-{name}.woff2'
-    subprocess.run([sys.executable, '-m', 'fontTools.subset', src, f'--text={"".join(sorted(chars))}', f'--output-file={out}',
-                    '--flavor=woff2', '--layout-features=*', '--no-hinting', '--desubroutinize'], check=True)
-    print(out, len(chars), '字', Path(out).stat().st_size // 1024, 'KB')
+    subset(src, chars, f'public/fonts/ods-{name}.woff2')

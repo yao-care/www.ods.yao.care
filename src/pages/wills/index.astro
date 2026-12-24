@@ -217,8 +217,9 @@ const faq = {
   lead={'自書遺囑的第一個要件是「自書遺囑全文」——親筆寫完整份。'
     + '所以這一頁不給你一份可以下載列印的遺囑：那份東西一旦被當成自書遺囑，形式就已經錯了。'
     + '這裡把五種遺囑方式的要件逐條列出來，讓你挑一種能自己完成的。'}
+  photo={{ src: '/img/photo/writing.webp', alt: '用沾水筆在紙上寫字', width: 1400, height: 933 }}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.why.id}>{S.why.label}</h2>
   <p>
@@ -238,18 +239,18 @@ const faq = {
 
   <h2 id={S.self.id}>{S.self.label}</h2>
   <blockquote>{art('1190')}</blockquote>
-  <dl>
+  <dl class="in-form">
     {REQUIREMENTS.map((r) => (
-      <>
+      <div>
         <dt>{r.key}</dt>
         <dd>{r.detail}</dd>
-      </>
+      </div>
     ))}
   </dl>
 
   <h2 id={S.methods.id}>{S.methods.label}</h2>
   <blockquote>{paras('1189').join('　')}</blockquote>
-  <div class="scroll-x">
+  <div class="methods">
     <table>
       <thead>
         <tr>
@@ -338,7 +339,7 @@ const faq = {
       其他民間書件見<a href={`${base}private-documents/`}>民間書件總覽</a>。
     </li>
   </ul>
-  <p class="note">
+  <p class="in-note">
     本頁條文逐字取自全國法規資料庫，由 <code>scripts/fetch-laws.py</code> 抓取產生。
     這裡整理的是形式要件，不是法律意見；財產狀況複雜、有跨國財產或家族企業股權的，
     請找律師或公證人。
@@ -350,44 +351,9 @@ const faq = {
 </ArticlePage>
 
 <style>
-  .scroll-x {
-    overflow-x: auto;
-  }
-  table {
-    border-collapse: collapse;
-    width: 100%;
-    min-width: 44rem;
-  }
-  th,
-  td {
-    border: 1px solid var(--color-line);
-    padding: 0.6rem 0.75rem;
-    text-align: left;
-    vertical-align: top;
-    font-size: var(--text-sm);
-    line-height: 1.7;
-  }
-  thead th {
-    background: var(--color-bg-light);
-  }
-  tbody th[scope='row'] {
-    white-space: nowrap;
-  }
-  tbody th small {
-    font-weight: 400;
-    color: var(--color-ink-muted);
-  }
-  .callout {
-    border: 1px solid var(--color-warn);
-    border-radius: 0.5rem;
-    padding: 1rem 1.25rem;
-    margin: 1.5rem 0;
-  }
-  .callout p {
-    margin: 0.5rem 0;
-  }
-  .note {
-    color: var(--color-ink-muted);
-    font-size: var(--text-sm);
-  }
+  .methods tbody th { font-family: var(--font-kai); font-weight: 400; font-size: var(--text-base); line-height: 1.4; color: var(--color-primary); }
+  .methods small { font-family: var(--font-sans); color: var(--color-ink-soft); }
+  .callout { border: 2px solid var(--color-accent-dark); padding: 1.25rem; }
+  .callout > * + * { margin-top: 0.75rem; }
+  .callout > p:first-child strong { color: var(--color-accent-dark); }
 </style>

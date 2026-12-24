@@ -13,6 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { docx, p } from './lib/docx.mjs';
 import { PAGE, renderOfficial, citizenDocument, certifiedLetter, privateDocument, briefSign } from './lib/gov-format.mjs';
+import { TEMPLATES } from './lib/blank-templates.mjs';
 import { receiptForm, uppercaseSheet } from './lib/reference-docs.mjs';
 import { CASES } from '../src/data/cases.js';
 import { CITIZEN_EXAMPLES } from '../src/data/citizen-examples.js';
@@ -190,68 +191,6 @@ for (const meta of PRIVATE_DOCS) {
 }
 
 // ── 空白範本 ───────────────────────────────────────────────────
-const empty = (titles) => titles.map((title) => ({ title, items: ['', '', ''] }));
-const TEMPLATES = [
-  { slug: 'official-letter', docType: '函', label: '函', kind: 'official', sections: empty(['說明']),
-    note: '對上級用「請鑒核」，對平行或下級用「請查照」，期望語寫在主旨句末。' },
-  { slug: 'official-memo', docType: '書函', label: '書函', kind: 'official', sections: empty(['說明']),
-    note: '規範第六點：書函比照函辦理，用於洽詢、答復或不需正式行文的案件。' },
-  { slug: 'public-notice', docType: '公告', label: '公告', kind: 'official', sections: empty(['依據', '公告事項']),
-    note: '公告沒有受文者，印信蓋於發文字號與公告內容之間右方，段名為主旨、依據、公告事項。' },
-  { slug: 'meeting-notice', docType: '開會通知單', label: '開會通知單', kind: 'official', sections: [],
-    note: '開會事由、時間、地點、主持人、聯絡人及電話是固定欄位，不要塞進主旨。' },
-  { slug: 'internal-sign', docType: '簽', label: '簽', kind: 'official', sections: empty(['說明', '擬辦']),
-    note: '簽是對內文書，段名為主旨、說明、擬辦，結尾用「簽請核示」或「簽請鑒核」。' },
-  // 便簽在規範裡沒有樣式（手冊第 15 點只列名稱與用途），結構取自機關附件範例（見 gov-format.mjs 的 briefSign 檔頭）。
-  { slug: 'brief-sign', docType: '便簽', label: '便簽', kind: 'brief', sections: [],
-    note: '案情簡單時用的簽，不分段、直接條列，末行敬陳長官。手冊第 15 點列有「箋函或便簽」，版面規範沒有樣式，結構是各機關通用的。' },
-  { slug: 'citizen-petition', docType: '陳情書', label: '陳情書', kind: 'citizen',
-    sections: [{ title: '事實與理由', items: ['', ''] }, { title: '請求事項', items: [''] }, { title: '附件', items: [''] }],
-    note: '民眾對機關的書件，段名為事實與理由、請求事項、附件。' },
-  { slug: 'citizen-application', docType: '申請書', label: '申請書', kind: 'citizen',
-    sections: [{ title: '申請事由', items: ['', ''] }, { title: '檢附文件', items: [''] }],
-    note: '申請事由、依據與檢附文件分開寫，機關才不必來電補問。' },
-  { slug: 'private-poa', docType: '委託書', label: '委託書', kind: 'private',
-    labels: { senderLabel: '委託人', receiverLabel: '受託人' },
-    sections: [{ title: '委託事由', items: [''] }, { title: '委託事項', items: ['', ''] }, { title: '委託期間', items: [''] }],
-    note: '委託事項要具體到承辦看得懂能不能受理；結尾要有「如有虛偽不實，本人願負相關法律責任」。' },
-  { slug: 'private-authorization', docType: '授權書', label: '授權書', kind: 'private',
-    labels: { senderLabel: '授權人', receiverLabel: '被授權人' },
-    sections: [{ title: '授權事由', items: [''] }, { title: '授權範圍', items: ['', ''] }, { title: '授權期間', items: [''] }],
-    note: '授權範圍要寫清楚「不含什麼」，否則對方可以做的事會比你想的多。' },
-  { slug: 'private-affidavit', docType: '切結書', label: '切結書', kind: 'private',
-    labels: { senderLabel: '立切結書人', receiverLabel: '此致' },
-    sections: [{ title: '切結事由', items: [''] }, { title: '切結事項', items: ['', ''] }],
-    note: '「如有不實，願負法律責任」多數機關列為應記載字樣，缺了會被退件。機關多半有自己的制式切結書，有就用那一份。' },
-  { slug: 'private-statement', docType: '聲明書', label: '聲明書', kind: 'private',
-    labels: { senderLabel: '聲明人', receiverLabel: '此致' },
-    sections: [{ title: '聲明事由', items: [''] }, { title: '聲明事項', items: ['', ''] }],
-    note: '聲明的是自己知道的事實，不要把推測或他人的行為寫成既成事實。' },
-  { slug: 'private-settlement', docType: '和解書', label: '和解書', kind: 'private',
-    labels: { senderLabel: '甲方（立和解書人）', receiverLabel: '乙方（立和解書人）' },
-    sections: [
-      { title: '事故經過', items: ['', ''] },
-      { title: '和解條件', items: ['', ''] },
-      { title: '給付方式', items: [''] },
-      { title: '拋棄範圍與保留事項', items: [''] },
-    ],
-    note: '「拋棄範圍與保留事項」不要只寫「拋棄其餘一切請求」——傷勢或損害未確定時，寫「本件僅就○○和解，其餘保留」。' },
-  { slug: 'private-employment-cert', docType: '在職證明書', label: '在職證明書', kind: 'private',
-    labels: { senderLabel: '出具單位', receiverLabel: '受證明人' },
-    sections: [{ title: '證明事項', items: ['', ''] }, { title: '用途', items: [''] }],
-    note: '寫到職日、現職職稱與部門，並明確寫「迄今仍在職中」。薪資要不要寫看用途。' },
-  { slug: 'private-separation-cert', docType: '服務證明書', label: '離職證明書（服務證明書）', kind: 'private',
-    labels: { senderLabel: '出具單位', receiverLabel: '受證明人' },
-    sections: [{ title: '服務期間與職務', items: ['', ''] }, { title: '離職事由', items: [''] }],
-    note: '離職事由要照實寫——要拿去請領失業給付時，那是就業保險法第 25 條第 4 項的法定必載事項。' },
-  { slug: 'private-iou', docType: '借據', label: '借據', kind: 'private',
-    labels: { senderLabel: '立借據人（借用人）', receiverLabel: '貸與人' },
-    sections: [{ title: '借貸事實', items: ['', ''] }, { title: '返還期限與利息', items: [''] }],
-    note: '一定要寫「業已交付並經借用人如數收訖」——消費借貸是要物契約，錢沒交付契約就不成立。利率上限週年 16%。' },
-  { slug: 'certified-letter', docType: '存證信函', label: '存證信函內文', kind: 'notice',
-    sections: [{ title: '事實經過', items: ['', ''] }, { title: '本人請求', items: [''] }],
-    note: '格式已依中華郵政使用說明設定；用紙請至中華郵政官網下載，再把內文貼上。' },
-];
 
 for (const template of TEMPLATES) {
   const doc = {

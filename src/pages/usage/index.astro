@@ -140,13 +140,14 @@ const faq = {
   description={description}
   heading="公文用語表"
   lead="稱謂語與期望語配錯對象是最常見的退件原因之一。這頁是拿來查的，不是拿來讀的。"
+  sheets={['noise-petition-reply']}
 >
-  <p class="cross">
+  <p class="in-cross">
     整份資料取自<a href={source.url} rel="noopener">{source.issuer}《{source.name}》{source.edition}</a>官方版本，
     由建置腳本直接解析官方檔案產生，沒有經過改寫。
   </p>
 
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.address.id}>{S.address.label}</h2>
   <table>
@@ -184,7 +185,7 @@ const faq = {
     <blockquote>{usageRules.expectation}</blockquote>
     <blockquote>{usageRules.decisiveness}</blockquote>
   </details>
-  <p class="note">
+  <p class="in-note">
     手冊另有規定：概括的期望語列入「主旨」，不在「辦法」段內重複；具體要求對方有所作為時，
     才列入「辦法」段。訂有辦理或復文期限的，期限要寫進「主旨」。
   </p>
@@ -229,49 +230,16 @@ const faq = {
     用字與稱謂有沒有命中規則，送出前看<a href={`${base}checks/`}>格式檢核</a>。
   </p>
 
-  <p class="verified">
+  <p class="in-verified">
     資料產生日期：{generated}。來源：{source.issuer}《{source.name}》{source.edition}。
     手冊改版時重跑 <code>pnpm gen:gov-terms</code>。
   </p>
 </ArticlePage>
 
 <style>
-  .cross {
-    background: var(--color-bg-light);
-    padding: 1rem 1.25rem;
-    border-radius: 0.375rem;
-  }
-  .term {
-    font-weight: 600;
-  }
-  .avoid {
-    color: var(--color-ink-muted);
-    text-decoration: line-through;
-  }
-  details {
-    margin: 1rem 0 2rem;
-  }
-  summary {
-    font-size: var(--text-sm);
-    cursor: pointer;
-    color: var(--color-ink-soft);
-  }
-  blockquote {
-    margin: 0.75rem 0 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-primary);
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-    line-height: 2;
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .verified {
-    margin-top: 3rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+  .term { font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.5; color: var(--color-primary); }
+  .avoid { color: var(--color-ink-soft); font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.5; text-decoration: line-through var(--color-accent) 2px; }
+  summary { font-size: var(--text-sm); font-weight: 700; cursor: pointer; color: var(--color-primary); padding-block: 0.625rem; }
+  details { border-bottom: 1px solid var(--color-line); }
+  details blockquote { margin-block: 0.5rem 1rem; }
 </style>

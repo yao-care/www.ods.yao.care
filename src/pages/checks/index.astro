@@ -184,8 +184,9 @@ const faq = {
   description={description}
   heading={`格式檢核 ${count} 條`}
   lead={`每一份草稿產出後都會跑這 ${count} 條。critical 等級不通過就不讓送簽，warn 等級會標出來讓承辦自己判斷。`}
+  sheets={['procurement-sign']}
 >
-  <p class="cross">
+  <p class="in-cross">
     這裡檢查的是格式。三段怎麼分看<a href={`${base}writing/`}>公文怎麼寫</a>，
     用字與稱謂語查<a href={`${base}usage/`}>公文用語表</a>，
     命中的是哪一條法規查<a href={`${base}terms/`}>用語與法規速查</a>。
@@ -193,7 +194,7 @@ const faq = {
     站上每一則範例上線前都跑過這一組，檢核沒全過的不放；範例怎麼產生、還有哪些沒核對到，
     寫在<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
   </p>
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   {grouped.map((g) => (
     <section>
@@ -233,7 +234,7 @@ const faq = {
       手冊附錄 6 的兩則公告作法舉例，主旨也都沒有期望語 ——
       像「主旨：公告民國00年出生的役男應辦理身家調查。」就是官方範例本身。
     </p>
-    <p class="note">
+    <p class="in-note">
       道理上也對得起來：期望語是對受文者說的話，而公告對不特定多數人、沒有受文者。
       把這條套在公告上，手冊自己的範例會被判成不合格。
     </p>
@@ -259,7 +260,7 @@ const faq = {
         ))}
       </tbody>
     </table>
-    <p class="note">
+    <p class="in-note">
       「責任文句」擋的是<strong>會被退件</strong>，不是「法律上不成立」——
       不實陳述的責任來自刑法第 214 條與行政程序法第 119 條第 2 款，不是那句話創設的；
       但它在許多作用法規裡是應記載字樣（土地登記規則第 97 條把該句寫進條文）。
@@ -288,7 +289,7 @@ const faq = {
         ))}
       </tbody>
     </table>
-    <p class="note">
+    <p class="in-note">
       其餘 {meetingCount - meetingOwn.length} 條通用文字檢核（個資殘留、簡體字、民國紀年、全形標點…）
       兩邊都跑，合計 {meetingCount} 條。
     </p>
@@ -305,14 +306,7 @@ const faq = {
 </ArticlePage>
 
 <style>
-  .when {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .critical {
-    color: var(--color-critical);
-  }
-  .warn {
-    color: var(--color-warn);
-  }
+  .critical, .warn { font-weight: 700; white-space: nowrap; }
+  .critical { color: var(--color-critical); }
+  .warn { color: var(--color-warn); }
 </style>

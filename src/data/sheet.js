@@ -16,13 +16,15 @@ export const PAGE = format.page;
 export const STYLES = format.styles;
 
 const CN = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
-const NAMES = ['陳美玲', '陳志宏', '林美玲', '張美玲', '陳建豪', '陳文彬', '林建良', '黃志偉', '何俊男', '王小明'];
+const NAMES = ['陳美玲', '陳志宏', '林美玲', '張美玲', '陳建豪', '陳文彬', '林建良', '黃志偉', '何俊男', '王小明',
+  '吳文彬', '李淑芬', '劉春美', '許文龍', '周雅婷', '鄭凱文', '蔡佩君君', '蔡佩君', '王雅雯', '李冠廷', '李承恩', '林淑芬', '林志明'];
 
 /** 範例裡的虛構姓名只留姓氏，虛構縣市、村名、公司名與文號數字改○。 */
 export function maskNames(text = '') {
   let out = String(text);
   for (const n of NAMES) out = out.replaceAll(n, `${n[0]}○○`);
-  out = out.replaceAll('安和設計工作室', '○○工作室').replaceAll('晴天數位有限公司', '○○有限公司');
+  out = out.replaceAll('安和設計工作室', '○○工作室').replaceAll('晴天數位有限公司', '○○有限公司')
+    .replaceAll('德昌實業股份有限公司', '○○股份有限公司').replaceAll('安和生活有限公司', '○○有限公司');
   return out.replaceAll('安和市', '○○市').replaceAll('三盛村', '○○村')
     .replace(/字第(\d+)號/g, (_, d) => `字第${'○'.repeat(d.length)}號`);
 }
@@ -111,3 +113,7 @@ export function noticeSheet(draft) {
 export function sheetLines(draft, meeting) {
   return draft.document_family === 'official' || !draft.document_family ? official(draft, meeting) : personal(draft);
 }
+
+/** 空白範本縮圖的 id（scripts/gen-sheet-images.mjs）；t 是 downloads.json 的 templates 項目。 */
+const BLANK_ALIAS = { 'official-letter': 'blank-letter', 'meeting-notice': 'blank-meeting', 'citizen-petition': 'blank-petition' };
+export const blankSheetId = (t) => BLANK_ALIAS[t.slug] ?? `blank-${t.slug}`;

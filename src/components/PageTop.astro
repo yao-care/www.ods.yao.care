@@ -1,0 +1,78 @@
+---
+/**
+ * 內頁頁首：墨青桌面，左邊標題與導言，右邊攤一張（或疊兩三張）這一頁在講的公文。
+ * sheets：sheet-images.json 的 id，最多三張；photo 給沒有公文可放的頁（遺囑）。
+ * slot：crumb（麵包屑）、lead（要放連結的導言，否則用 lead 字串）、default（導言之後，例如 facts）。
+ */
+import SheetImage from './SheetImage.astro';
+import { segments } from '../data/segments.js';
+interface Props {
+  /** 自動換行斷得不好時，可直接給切好的幾段。 */
+  heading: string | string[];
+  lead?: string;
+  sheets?: string[];
+  /** 手機不放公文圖，讓第一個動作（下載）早點出現。 */
+  compact?: boolean;
+  photo?: { src: string; alt: string; width: number; height: number };
+}
+const { heading, lead, sheets = [], photo, compact = false } = Astro.props;
+const n = photo ? 1 : sheets.length;
+---
+
+<div class:list={['top', `n${n}`, { compact }]}>
+  <div class="in-wrap grid">
+    <div class="text">
+      <slot name="crumb" />
+      <h1>{(Array.isArray(heading) ? heading : segments(heading)).map((t) => <span>{t}</span>)}</h1>
+      {Astro.slots.has('lead') ? <p class="lead"><slot name="lead" /></p> : lead && <p class="lead">{lead}</p>}
+      <slot />
+    </div>
+    {photo && <img class="photo" src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} decoding="async" />}
+    {!photo && n > 0 && (
+      <div class="desk">
+        {sheets.map((id, i) => <div class={`s s${i + 1}`}><SheetImage id={id} sizes={n > 1 ? '(min-width: 1024px) 24rem, 60vw' : '(min-width: 1024px) 48rem, 120vw'} eager /></div>)}
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .top { background: var(--color-primary); color: var(--color-white); padding-block: 1.5rem 0; overflow: hidden; }
+  .n0 { padding-bottom: 2rem; }
+  h1 { font-size: var(--text-2xl); line-height: 1.3; }
+  .lead { font-size: var(--text-sm); line-height: 1.75; color: var(--color-on-dark); margin-top: 0.75rem; max-width: 44rem; }
+  .lead :global(a) { color: var(--color-white); }
+  .desk { margin-top: 1.5rem; --ratio: 0.8; --zoom: 1.3; --shift: 0.07; }
+  .desk :global(.sheet) { border: 0; }
+  .n2 .desk, .n3 .desk { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; align-items: end; --ratio: 1.15; --zoom: 1.3; --shift: 0.06; }
+  .n3 .s3 { display: none; }
+  .n2 .s1, .n3 .s1 { --ratio: 1; }
+  .photo { display: block; width: calc(100% + 2.5rem); max-width: none; margin: 1.5rem -1.25rem 0; height: 13rem; object-fit: cover; object-position: 60% 45%; }
+  @media not all and (min-width: 768px) {
+    .compact { padding-bottom: 1.5rem; }
+    .compact .desk { display: none; }
+  }
+  @media (min-width: 768px) {
+    .top { padding-top: 3rem; }
+    .n0 { padding-bottom: 3rem; }
+    .desk { --ratio: 0.62; --zoom: 1.14; --shift: 0.06; }
+    .n3 .desk { grid-template-columns: repeat(3, 1fr); }
+    .n3 .s3 { display: block; }
+    .photo { width: calc(100% + 4rem); margin-inline: -2rem; height: 20rem; }
+  }
+  @media (min-width: 1024px) {
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 38rem); column-gap: clamp(2rem, 5vw, 5rem); align-items: end; }
+    .n0 .grid { grid-template-columns: minmax(0, 60rem); }
+    .n0 h1 { font-size: var(--text-3xl); }
+    .text { align-self: center; padding-block: 1rem 4rem; }
+    .n0 .text { padding-bottom: 1rem; }
+    .desk { margin-top: 0; --ratio: 0.72; --zoom: 1.14; --shift: 0.06; min-height: 27rem; align-content: end; }
+    .n2 .desk { gap: 1.25rem; --ratio: 1.3; --zoom: 1.28; }
+    .n2 .s1 { --ratio: 1.12; }
+    .n3 .desk { gap: 1rem; --ratio: 1.55; --zoom: 1.34; }
+    .n3 .s1 { --ratio: 1.8; }
+    .n3 .s2 { --ratio: 1.55; }
+    .n3 .s3 { --ratio: 1.3; }
+    .photo { margin: 0; margin-top: -3rem; width: calc(100% + max(2rem, (100vw - 80rem) / 2 + 2rem)); height: 32rem; }
+  }
+</style>

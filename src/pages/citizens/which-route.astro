@@ -125,14 +125,15 @@ const faq = {
   description={description}
   heading="陳情、請願、訴願、申訴怎麼選"
   lead="寫得再好，走錯管道也沒用。四條路的差別不在文件格式，在於針對的是什麼、有沒有期限、以及要遞給誰。"
+  sheets={['citizen-petition-noise', 'citizen-appeal-benefit']}
 >
-  <p class="warn">
+  <p class="in-warn">
     <strong>時間先看：訴願只有三十日。</strong>
     如果機關已經做了決定而你不服，訴願法第 14 條的期間從處分達到或公告期滿的<strong>次日</strong>起算。
     先確認這條路還在，再決定要不要另外走陳情或申訴。
   </p>
 
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.routes.id}>{S.routes.label}</h2>
   <table>
@@ -158,7 +159,7 @@ const faq = {
       ))}
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     要寫的文件：陳情看<a href={`${base}citizens/petition-noise/`}>陳情書範例</a>，
     申訴看<a href={`${base}citizens/appeal-benefit/`}>申訴書範例</a>。
     例子是一般情形，你的案件是不是行政處分、期間從哪天起算，有疑問就先問發文機關或律師。
@@ -175,7 +176,7 @@ const faq = {
       <blockquote>{d.quote}</blockquote>
     </section>
   ))}
-  <p class="warn">{REGULATION_NOTE}</p>
+  <p class="in-warn">{REGULATION_NOTE}</p>
 
   <h2 id={S.pitfalls.id}>{S.pitfalls.label}</h2>
   {deadlineArticles.map((a) => (
@@ -184,7 +185,7 @@ const faq = {
       <blockquote>{a.quote}</blockquote>
     </section>
   ))}
-  <p class="note">
+  <p class="in-note">
     第 58 條那條特別容易寄錯：訴願書要先遞給<strong>做出這個決定的機關</strong>，
     由它轉給訴願管轄機關，不是直接寄給上級。
   </p>
@@ -198,7 +199,7 @@ const faq = {
   ))}
 
   <h2 id={S.next.id}>{S.next.label}</h2>
-  <ul class="examples">
+  <ul class="in-files">
     {citizenSide.map((e) => (
       <li>
         <a href={`${base}citizens/${e.slug}/`}>{e.seoTitle}</a>
@@ -206,12 +207,12 @@ const faq = {
       </li>
     ))}
   </ul>
-  <p class="note">
+  <p class="in-note">
     要通知的對象是個人或企業而不是機關的話，那是
     <a href={`${base}citizens/certified-letter-guide/`}>存證信函</a>，走的是完全不同的程序。
   </p>
 
-  <p class="verified">
+  <p class="in-verified">
     法條查證日期：{VERIFIED_ON}。
     出處：<a href={SOURCES.petitionLaw.url} rel="noopener">{SOURCES.petitionLaw.label}</a>（{SOURCES.petitionLaw.note}）、
     <a href={SOURCES.apLaw.url} rel="noopener">{SOURCES.apLaw.label}</a>、
@@ -222,51 +223,7 @@ const faq = {
 </ArticlePage>
 
 <style>
-  .warn {
-    background: var(--color-bg-light);
-    border-inline-start: 3px solid var(--color-warn);
-    padding: 1rem 1.25rem;
-    border-radius: 0.375rem;
-    line-height: 1.9;
-  }
-  .route {
-    font-weight: 600;
-    white-space: nowrap;
-  }
-  .def,
-  .art {
-    margin-block: 1.5rem;
-  }
-  blockquote {
-    margin: 0.5rem 0 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-primary);
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-    line-height: 2;
-  }
-  .examples {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .examples li {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .examples span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .verified {
-    margin-top: 3rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+  td.route { font-family: var(--font-kai); font-weight: 400; font-size: var(--text-base); line-height: 1.5; color: var(--color-primary); }
+  .def h3, .art h3 { color: var(--color-primary); }
+  @media (min-width: 768px) { .route { white-space: nowrap; } }
 </style>

@@ -72,8 +72,9 @@ const faq = {
   description="期望語、函之結構等作業規範，以及社會救助法、政府採購法、行政程序法等承辦常引的法條摘要。"
   heading="用語與法規速查"
   lead="草擬時系統會從這些條目裡挑相關的引用進說明段。這裡列的是示範用的公版內容；機關導入後會換成貴機關自己的法規與作業規定。"
+  sheets={['application-rejected-reply']}
 >
-  <p class="cross">
+  <p class="in-cross">
     找的是稱謂語、期望語或統一用字的話，那些在<a href={`${base}usage/`}>公文用語表</a>，
     整份取自行政院文書處理手冊。三段怎麼分、法條怎麼引進說明段，看<a href={`${base}writing/`}>公文怎麼寫</a>；
     這些條目會不會被標記出來，看<a href={`${base}checks/`}>格式檢核</a>。
@@ -104,32 +105,21 @@ const faq = {
 </ArticlePage>
 
 <style>
-  .entry {
-    padding: 1.25rem;
-    margin-block: 1rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.5rem;
-    background: var(--color-white);
-  }
-  .entry h3 {
-    margin-top: 0;
-  }
-  .src {
-    font-size: var(--text-xs);
-    color: var(--color-ink-muted);
-    margin-block: 0.25rem;
-  }
-  .kw {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 0;
-  }
-  .kw span {
-    font-size: var(--text-xs);
-    color: var(--color-primary);
-    background: var(--color-bg-light);
-    border-radius: 0.25rem;
-    padding: 0.125rem 0.5rem;
+  .entry { padding-block: 1.25rem; border-bottom: 1px solid var(--color-line); }
+  .entry h3 { margin: 0; font-family: var(--font-kai); font-weight: 400; font-size: var(--text-xl); line-height: 1.35; color: var(--color-primary); }
+  .entry h3 + .src, .entry .src { margin-top: 0.125rem; font-size: var(--text-xs); color: var(--color-ink-soft); }
+  .entry p { margin-top: 0.5rem; }
+  .kw { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+  .kw span { font-size: var(--text-xs); line-height: 1.6; color: var(--color-accent-dark); }
+  @media (min-width: 1024px) {
+    .entry { display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 2.5rem; }
+    .entry > * { grid-column: 2; }
+    .entry h3, .entry .src { grid-column: 1; }
+    .entry h3 { grid-row: 1; }
+    .entry h3 { font-size: var(--text-lg); }
+    .entry .src { grid-row: 2 / 4; }
+    .entry h3 ~ p:not(.src) { margin-top: 0; }
+    .entry .kw { margin-top: 0.5rem; grid-row: 2; }
+    .entry p:not(.src, .kw) { grid-row: 1; }
   }
 </style>

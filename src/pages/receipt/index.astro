@@ -168,15 +168,16 @@ const faq = {
   description={description}
   heading="領據是什麼、怎麼寫"
   lead="領據是收到機關付款的人簽名交給機關的收據，機關拿它當支出憑證辦核銷。領補助款、講座鐘點費、出席費這類不是向廠商買東西的付款，對方開不出統一發票，用的就是它。各機關的表格長得不一樣，但要記的事情是同一組 —— 通案規定在《政府支出憑證處理要點》第四點，各校各局處的版本都是從那裡來的。"
+  sheets={['receipt']}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.download.id}>{S.download.label}</h2>
   <p>
     兩份都是 .docx，下載後用 Word 或 LibreOffice 開啟就能改。空白那份把第四點的五款
     留成待填欄位，範例那份以社區發展協會領補助款填好一份給你照著改。
   </p>
-  <ul class="files">
+  <ul class="in-files">
     {receiptFiles.map((f) => (
       <li>
         <a href={`${base}downloads/${f.path}`} download={f.filename}>{f.filename}</a>
@@ -184,7 +185,7 @@ const faq = {
       </li>
     ))}
   </ul>
-  <p class="note">
+  <p class="in-note">
     <strong>受領機關另有制式領據表格時，以那一份為準</strong> —— 第四點第六款讓各機關自行增列欄位，
     所以各校各局處的版本長得不一樣。先看核定函怎麼寫，沒有指定表格再用這兩份。
     金額的大寫換算另有一張可列印的<a href={`${base}numbers/`}>對照表</a>。
@@ -207,12 +208,12 @@ const faq = {
       ))}
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     第六款「其他由各機關依其業務性質及實際需要增列之事項」就是各機關表格長得不一樣的原因 ——
     地址、聯絡電話、匯款帳號、扣繳稅額、印信與理事長／會計／出納章多半是這一款加上去的。
     <strong>核定函怎麼寫就怎麼附，本頁只講通案的那五款。</strong>
   </p>
-  <p class="note">
+  <p class="in-note">
     第四款有一個但書常被漏看：已經留存受領人資料，或受領人本身是另一個機關的，
     可以不記身分證明文件字號或統一編號。公所撥款給轄內國小、縣府付給鄉公所，受領人欄寫機關全銜就夠了。
   </p>
@@ -263,7 +264,7 @@ const faq = {
       <p>{c.a}</p>
     </section>
   ))}
-  <p class="note">
+  <p class="in-note">
     統一發票與普通收據的應記載事項在同一份要點第五點：營業人名稱與統一編號、品名及總價、開立日期、
     機關名稱或統一編號；品名只有代號或外文時，經手人要加註中文品名。
   </p>
@@ -283,14 +284,14 @@ const faq = {
     出差旅費是另一組規定 —— 住宿費、雜費與交通費各有數額上限，開自己的車按公里數折算，
     那一份在<a href={`${base}travel-expense/`}>出差旅費報支要點怎麼看</a>。
   </p>
-  <p class="note">
+  <p class="in-note">
     申請補助時機關常一併要求切結所附文件與正本相符，那份的寫法在
     <a href={`${base}private-documents/affidavit-lost-document/#v-affidavit-documents-true`}>切結書範例</a>。
     公文本身的空白範本在<a href={`${base}templates/`}>Word 範本下載</a>
     （共 {downloads.templates.length} 份）。
   </p>
 
-  <p class="verified">
+  <p class="in-verified">
     依據 {src.issuer}《{src.name}》{src.edition}（引用條文的資料產生日期 {voucher._generated}）。
     正式出處：<a href={src.url} rel="noopener">{src.issuer}法規系統</a>；
     該頁對本主機回 403，條文取自<a href={src.file} rel="noopener nofollow">同版彙編本</a>。
@@ -299,59 +300,6 @@ const faq = {
 </ArticlePage>
 
 <style>
-  /* 下載清單：與 /templates/ 同一個形狀（那頁是 Word 下載的樞紐，兩邊視覺要一致）。 */
-  .files {
-    display: grid;
-    gap: 0.5rem;
-    padding-inline-start: 0;
-    list-style: none;
-  }
-  .files li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .files span {
-    flex: 1 1 16rem;
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-  }
-  blockquote {
-    margin: 0.75rem 0 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-primary);
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-    line-height: 2;
-  }
-  .plain {
-    font-size: var(--text-sm);
-  }
-  .eg {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .qa {
-    margin-block: 1.5rem;
-  }
-  .qa h3 {
-    margin-bottom: 0.25rem;
-  }
-  .rules li {
-    margin-block: 0.75rem;
-    line-height: 1.9;
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .verified {
-    margin-top: 3rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+  td.eg { font-family: var(--font-kai); font-size: var(--text-sm); }
+  .qa h3 { color: var(--color-primary); }
 </style>

@@ -118,15 +118,16 @@ const faq = {
   description={description}
   heading="存證信函怎麼寄"
   lead="寫好內容只是一半。存證信函要送到郵局辦證明手續才生效，用紙、份數、塗改字數都有規定，費用也不只是郵票錢。"
+  sheets={['citizen-certified-letter']}
 >
-  <p class="cross">
+  <p class="in-cross">
     要寫的對象是機關而不是個人或企業的話，那是另外四條路 ——
     看<a href={`${base}citizens/which-route/`}>陳情、請願、訴願、申訴怎麼選</a>。
     要看內容怎麼寫，<a href={`${base}citizens/`}>民眾文件</a>有五份存證信函範例可以直接試做；
     空白內文範本在<a href={`${base}templates/`}>範本下載</a>。
   </p>
 
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.cost.id}>{S.cost.label}</h2>
   <p>兩筆錢分開算：<strong>存證費</strong>付給郵局做內容證明，<strong>郵資</strong>付寄送。</p>
@@ -141,7 +142,7 @@ const faq = {
   </table>
 
   <h3>郵資</h3>
-  <p class="note">{POSTAGE.effective}。存證信函以掛號交寄。</p>
+  <p class="in-note">{POSTAGE.effective}。存證信函以掛號交寄。</p>
   <table>
     <thead><tr><th>項目</th><th>金額</th></tr></thead>
     <tbody>
@@ -153,7 +154,7 @@ const faq = {
       ))}
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     頁數與重量決定實際金額，最終由郵局櫃檯計收。要精確金額請查
     <a href={POSTAGE.source.url} rel="noopener">{POSTAGE.source.label}</a>與
     <a href={CERTIFY_FEE.source.url} rel="noopener">{CERTIFY_FEE.source.label}</a>。
@@ -165,7 +166,7 @@ const faq = {
     而備註欄寫明<strong>每格限書一字</strong> —— 標點與全形數字也各佔一格。
     頁數直接決定存證費，所以先算再寫比較不會白填。
   </p>
-  <p class="note">
+  <p class="in-note">
     <strong>不是「字數 ÷ {GRID.charsPerPage}」那麼簡單</strong>：每一段都從新的一行開始，
     所以段末沒寫滿的格子是浪費掉的。三段各 21 字要用 6 行，不是 4 行。下面照逐段進位算。
   </p>
@@ -189,7 +190,7 @@ const faq = {
       ))}
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     存證費＝首頁 {CERTIFY_FEE.firstPage} 元＋每續一頁或附件每張 {CERTIFY_FEE.extraPage} 元，
     <strong>郵資另計</strong>（見上一節）。附件每張與續頁同價，所以附件多的時候要一起算進去。
     格線規格逐格數自<a href={GRID.file} rel="noopener nofollow">官方用紙 PDF</a>。
@@ -208,6 +209,7 @@ const faq = {
   ))}
 
   <h2 id={S.sending.id}>{S.sending.label}</h2>
+  <img class="post" src="/img/photo/letterbox.webp" srcset="/img/photo/letterbox-s.webp 760w, /img/photo/letterbox.webp 1400w" sizes="(min-width: 1024px) 55rem, 92vw" width="1400" height="933" loading="lazy" decoding="async" alt="投進信箱的信件" />
   <ol>
     <li>到<a href={SOURCES.form.url} rel="noopener">中華郵政下載專區</a>取得官方用紙，或到郵局購買。</li>
     <li>填好內容，一式三份。寄件人是機關、團體、學校、公司、商號的話，加蓋單位圖章與法定代理人簽章。</li>
@@ -221,7 +223,7 @@ const faq = {
     走這條的話<strong>整套紙本流程都不需要</strong> —— 不必下載用紙、不必一式三份、
     不必蓋騎縫章、不必跑櫃檯，內容線上送出後由郵局列印交寄。
   </p>
-  <p class="note">
+  <p class="in-note">
     本站產生的 Word 內文格式（全形、字體 18、固定行高 34pt、字元間距 2.9pt）
     就是照官方使用說明設定的，貼進網路交寄的內文欄或官方用紙都對得上格子。
     <strong>本站不重製用紙本身</strong>：用紙的備註欄寫明「{TYPESETTING.prohibition}」，
@@ -230,7 +232,7 @@ const faq = {
   </p>
 
   <h2 id={S.effect.id}>{S.effect.label}</h2>
-  <dl class="myths">
+  <dl class="myths in-form">
     <div>
       <dt>「寄了存證信函對方就得照做」</dt>
       <dd>不會。郵局證明的是內容與寄出日期，不判斷你寫得對不對，也不強迫對方履行。</dd>
@@ -260,7 +262,7 @@ const faq = {
   )}
 
   <h2 id={S.example.id}>{S.example.label}</h2>
-  <ul class="examples">
+  <ul class="in-files">
     {notices.map((e) => (
       <li>
         <a href={`${base}citizens/${e.slug}/`}>{e.seoTitle}</a>
@@ -269,7 +271,7 @@ const faq = {
     ))}
   </ul>
 
-  <p class="verified">
+  <p class="in-verified">
     本頁費用與規定查證日期：{VERIFIED_ON}。資費會調整，請以官方公告為準。
   </p>
 </ArticlePage>
@@ -305,77 +307,14 @@ const faq = {
 </script>
 
 <style>
-  .calc {
-    margin-block: 1.5rem;
-    padding: 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.5rem;
-    background: var(--color-bg-light);
-  }
-  .calc-label {
-    display: block;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-    margin-bottom: 0.5rem;
-  }
+  .post { display: block; width: 100%; height: auto; aspect-ratio: 2.6; object-fit: cover; object-position: 50% 48%; }
+  .calc { border: 2px solid var(--color-primary); background: var(--color-paper); padding: 1.25rem; }
+  .calc-label { display: block; font-family: var(--font-kai); font-size: var(--text-lg); line-height: 1.4; margin-bottom: 0.5rem; }
   .calc textarea {
-    width: 100%;
-    font-size: var(--text-base);
-    font-family: inherit;
-    line-height: 1.8;
-    padding: 0.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.25rem;
+    width: 100%; font-family: inherit; font-size: var(--text-base); line-height: 1.7; padding: 0.625rem 0.75rem;
+    color: var(--color-text); background: var(--color-white); border: 2px solid var(--color-text); border-radius: 0;
   }
-  .calc-out {
-    margin-top: 0.75rem;
-    margin-bottom: 0;
-    font-size: var(--text-sm);
-  }
-
-  .cross {
-    background: var(--color-bg-light);
-    padding: 1rem 1.25rem;
-    border-radius: 0.375rem;
-  }
-  .rule blockquote,
-  main blockquote {
-    margin: 0.5rem 0 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-primary);
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .myths dt {
-    font-weight: 600;
-  }
-  .myths dd {
-    margin: 0.25rem 0 1.25rem;
-    color: var(--color-ink-soft);
-  }
-  .examples {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .examples li {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .examples span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .verified {
-    margin-top: 3rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+  .calc textarea:focus { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+  .calc-out { margin-top: 0.75rem; font-weight: 700; color: var(--color-primary); }
+  .rule h3 { color: var(--color-primary); }
 </style>

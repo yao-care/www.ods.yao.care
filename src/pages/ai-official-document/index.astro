@@ -182,8 +182,9 @@ const faq = faqPage(faqPairs);
   description={description}
   heading="AI 寫公文現在做到哪"
   lead="縣市與廠商陸續把 AI 接進公文流程，但接進去的都是同一段：擬稿與送陳前的檢查。這頁把已經公開的導入案例、這類系統實際涵蓋的範圍，以及行政院訂的界線放在一起。"
+  sheets={['annual-work-plan']}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.who.id}>{S.who.label}</h2>
   <p>
@@ -228,7 +229,7 @@ const faq = faqPage(faqPairs);
       雲林那套用了約 2 萬份歷史公文，量級差別在此。
     </li>
   </ol>
-  <p class="note">
+  <p class="in-note">
     <strong>沒有一套在做簽核流程。</strong>陳核、核稿、會稿、閱稿、判行仍然在原本的
     電子公文系統裡走，各關在看什麼寫在<a href={`${base}writing/#workflow`}>公文怎麼寫</a>。
   </p>
@@ -249,7 +250,7 @@ const faq = faqPage(faqPairs);
     主管機關以條文為準，第 2 條：
   </p>
   <blockquote>{actArt('2').split('\n')[0]}</blockquote>
-  <p class="note">
+  <p class="in-note">
     第 18 條另定政府應檢討所主管之法規與行政措施，
     有不符合本法規定或無法規可適用者，應<strong>自本法施行後二年內</strong>完成制（訂）定、修正或廢止。
     也就是說現行這批規範在 2028 年 1 月 14 日前還會再動一次。
@@ -276,7 +277,7 @@ const faq = faqPage(faqPairs);
   </table>
   <p>第四點的但書原文：</p>
   <blockquote>{point4Proviso}</blockquote>
-  <p class="note">
+  <p class="in-note">
     原文出處：<a href={source.url} rel="noopener">{source.issuer}</a>。
     資料產生日期 {guidance._generated}；指引改版時重跑 <code>pnpm gen:ai-guidance</code>。
   </p>
@@ -305,7 +306,7 @@ const faq = faqPage(faqPairs);
   <p>
     導入是機關層級的決定，通常要走採購與資安審查。在那之前，承辦手上能用的是公開資料：
   </p>
-  <ul class="examples">
+  <ul class="in-files">
     <li>
       <a href={`${base}cases/`}>公文範例庫</a>
       <span>各業務類型的公文全文，每一則附逐條格式檢核結果。</span>
@@ -330,80 +331,16 @@ const faq = faqPage(faqPairs);
 </ArticlePage>
 
 <style>
-  .deploy {
-    margin-block: 2rem;
-    padding: 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.375rem;
-  }
-  .deploy h3 {
-    margin-top: 0;
-  }
-  .deploy dl {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 0.5rem 1rem;
-    margin: 0;
-  }
-  .deploy dt {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-    white-space: nowrap;
-  }
-  .deploy dd {
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .cite {
-    margin-bottom: 0;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .rules li {
-    margin-block: 0.75rem;
-    line-height: 1.9;
-  }
-  blockquote .para {
-    display: block;
-  }
-  blockquote .para + .para {
-    margin-top: 0.5rem;
-  }
-  .guidance {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 1.5rem;
-  }
-  .guidance th,
-  .guidance td {
-    text-align: start;
-    vertical-align: top;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--color-line);
-    font-size: var(--text-sm);
-    line-height: 1.8;
-  }
-  .guidance .no {
-    white-space: nowrap;
-    color: var(--color-primary);
-  }
-  .examples {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .examples li {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .examples span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+  .deploy { padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-line); }
+  .deploy h3 { color: var(--color-primary); }
+  .deploy dl { display: grid; gap: 0 1.25rem; }
+  .deploy dt { font-family: var(--font-kai); font-size: var(--text-sm); line-height: 1.6; color: var(--color-accent-dark); }
+  .deploy dd { font-size: var(--text-xs); line-height: 1.75; }
+  .cite { font-size: var(--text-xs); color: var(--color-ink-soft); }
+  blockquote .para { display: block; }
+  blockquote .para + .para { margin-top: 0.5rem; }
+  .guidance .no { font-family: var(--font-kai); font-weight: 400; font-size: var(--text-base); color: var(--color-primary); white-space: nowrap; }
+  @media (min-width: 640px) { .deploy dl { grid-template-columns: 6rem 1fr; gap: 0.375rem 1.25rem; } }
+
+  .rules strong { color: var(--color-primary); }
 </style>

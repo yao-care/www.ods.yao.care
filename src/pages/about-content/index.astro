@@ -87,8 +87,9 @@ const faq = faqPage([
   description={description}
   heading="這些內容怎麼產生"
   lead="本站的範例與說明文字大多由 AI 起草。這頁講清楚哪些是 AI 寫的、上線前用程式核對了什麼、依據哪些規定，以及還沒做到的地方。"
+  sheets={['construction-acceptance']}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.drafted.id}>{S.drafted.label}</h2>
   <ul>
@@ -142,7 +143,7 @@ const faq = faqPage([
       ))}
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     抓取的日期寫在各頁頁尾。規定改版之後我們重新抓取；在那之前，請以官方最新公布的版本為準。
   </p>
 
@@ -203,28 +204,7 @@ const faq = faqPage([
     我們會對照官方原文確認，確定有誤就改正頁面。更正會反映在該頁的更新日期上。
   </p>
 
-  <p class="note">
+  <p class="in-note">
     服務本身怎麼處理你的稿件（去識別化、資料隔離、稽核軌跡）是另一件事，寫在<a href={`${base}security/`}>資料處理方式</a>。
   </p>
 </ArticlePage>
-
-<style>
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 1.5rem;
-  }
-  th,
-  td {
-    text-align: start;
-    vertical-align: top;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--color-line);
-    font-size: var(--text-sm);
-    line-height: 1.8;
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-</style>

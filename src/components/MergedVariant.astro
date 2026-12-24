@@ -35,11 +35,12 @@ const legal = (uq?.legal ?? []).filter((l: any) => !skipLegalUrls.includes(l.url
 const cn = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
 ---
 
-<section class="variant" id={`v-${slug}`}>
+<section class="variant band paper" id={`v-${slug}`}>
+  <div class="in-wrap">
   <h2>{title}</h2>
-  <p class="lead">{lead}</p>
+  <p class="lede">{lead}</p>
 
-  {has('scenario') && uq!.scenario.map((p: string) => <p>{p}</p>)}
+  {has('scenario') && uq!.scenario.map((p: string) => <p class="sc">{p}</p>)}
 
   <h3>範例全文（{draft.doc_type}）</h3>
   <div class="paper">
@@ -59,7 +60,7 @@ const cn = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'
   {has('structure') && (
     <>
       <h3>逐段怎麼寫</h3>
-      <dl class="structure">
+      <dl class="in-form">
         {uq!.structure.map((s: any) => (
           <div><dt>{s.part}</dt><dd>{s.explain}</dd></div>
         ))}
@@ -73,8 +74,8 @@ const cn = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'
       <ol class="mistakes">
         {uq!.mistakes.map((m: any) => (
           <li>
-            <p><span class="tag">常見寫法</span>{m.wrong}</p>
-            <p><span class="tag fix">改成</span>{m.fix}</p>
+            <p class="wrong"><span class="tag">常見寫法</span>{m.wrong}</p>
+            <p class="fix"><span class="tag">改成</span>{m.fix}</p>
             {m.why && <p class="why">{m.why}</p>}
           </li>
         ))}
@@ -114,101 +115,38 @@ const cn = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'
       <span>這一則的 Word 檔，姓名、日期與金額改成自己的</span>
     </p>
   )}
+  </div>
 </section>
 
 <style>
-  .variant {
-    margin-top: 3rem;
-    padding-top: 1rem;
-    border-top: 2px solid var(--color-line);
+  .variant { border-top: 4px solid var(--color-primary); }
+  .sc { margin-top: 0.75rem; }
+  .variant h3 { margin: 2.5rem 0 0.75rem; }
+  /* 公文本身：白紙、楷體、國字分項 */
+  .paper:not(.variant) {
+    background: var(--color-white); border: 1px solid var(--color-line); padding: 1.5rem 1.25rem 2rem;
+    font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.75;
   }
-  .variant h2 {
-    font-size: var(--text-xl);
-    margin-bottom: 1rem;
-  }
-  .variant h3 {
-    font-size: var(--text-lg);
-    margin: 2rem 0 0.75rem;
-  }
-  .variant p,
-  .variant li,
-  .variant dd {
-    font-size: var(--text-base);
-    line-height: 1.9;
-  }
-  .lead {
-    color: var(--color-ink-soft);
-  }
-  .paper {
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.375rem;
-    background: var(--color-bg-light);
-  }
-  .sec {
-    margin-top: 0.75rem;
-    font-weight: 700;
-  }
-  .items {
-    list-style: none;
-    padding-inline-start: 1rem;
-    margin: 0;
-  }
-  .structure {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-  }
-  .structure dt {
-    font-weight: 700;
-  }
-  .structure dd {
-    margin: 0;
-    color: var(--color-ink-soft);
-  }
-  .mistakes {
-    display: grid;
-    gap: 1rem;
-    padding-inline-start: 1.5rem;
-  }
-  .mistakes p {
-    margin: 0.25rem 0;
-  }
-  .tag {
-    display: inline-block;
-    font-size: var(--text-xs);
-    margin-inline-end: 0.5rem;
-    padding: 0 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-  }
-  .tag.fix {
-    color: var(--color-primary);
-  }
-  .why {
-    color: var(--color-ink-soft);
-  }
-  .legal {
-    display: grid;
-    gap: 0.75rem;
-    list-style: none;
-    padding-inline-start: 0;
-  }
-  .legal a,
-  .dl a {
-    color: var(--color-primary);
-    margin-inline-end: 0.75rem;
-  }
-  .legal span,
-  .dl span {
-    color: var(--color-ink-soft);
-  }
-  .q {
-    font-weight: 700;
-    margin-top: 1rem;
-  }
-  .dl {
-    margin-top: 2rem;
+  .sec { margin-top: 0.5rem; }
+  .paper strong { font-weight: 400; }
+  .items { list-style: none; margin: 0; padding: 0 0 0 1em; }
+  .items li { padding-inline-start: 2em; text-indent: -2em; }
+  .mistakes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-line); }
+  .mistakes li { padding-block: 1rem; border-bottom: 1px solid var(--color-line); }
+  .wrong { font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.65; }
+  .fix { font-weight: 700; color: var(--color-accent-dark); margin-top: 0.5rem; line-height: 1.7; }
+  .tag { display: block; font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 400; line-height: 1.4; color: var(--color-ink-soft); }
+  .why { font-size: var(--text-xs); line-height: 1.7; color: var(--color-ink-soft); margin-top: 0.5rem; }
+  .legal { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--color-primary); }
+  .legal li { padding-block: 0.75rem; border-bottom: 1px solid var(--color-line); }
+  .legal a { display: block; font-weight: 700; }
+  .legal span, .dl span { display: block; font-size: var(--text-xs); line-height: 1.7; color: var(--color-ink-soft); }
+  .q { font-weight: 700; color: var(--color-primary); }
+  .qa + .qa { margin-top: 1rem; }
+  .dl { margin-top: 2.5rem; padding-top: 1rem; border-top: 2px solid var(--color-primary); }
+  .dl a { font-weight: 700; }
+  @media (min-width: 768px) {
+    .paper:not(.variant) { padding: 2.5rem 3.5rem 3rem; max-width: 56rem; }
+    .mistakes { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; }
   }
 </style>

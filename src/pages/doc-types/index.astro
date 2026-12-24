@@ -1,4 +1,6 @@
 ---
+import { blankSheetId } from '../../data/sheet.js';
+import SheetImage from '../../components/SheetImage.astro';
 import ArticlePage from '../../layouts/ArticlePage.astro';
 import PageToc from '../../components/PageToc.astro';
 import { LISTED_CASES as CASES } from '../../data/cases.js';
@@ -168,13 +170,14 @@ const faq = {
   description="五種常用文別的使用時機、主旨寫法與期望語差異，每一種都附完整範例。"
   heading="文別怎麼選"
   lead="選錯文別，後面的期望語與段落結構都會跟著錯。函、書函、公告、簽、開會通知單是地方機關承辦每天都會碰到的五種。"
+  sheets={['open-burning-notice', 'subsidy-application', 'meeting-notice']}
 >
-  <p class="cross">
+  <p class="in-cross">
     選好文別之後，三段怎麼分看<a href={`${base}writing/`}>公文怎麼寫</a>；
     稱謂語與期望語怎麼配對象、哪些字容易寫錯，查<a href={`${base}usage/`}>公文用語表</a>；
     文別或段名寫法有沒有選對，送出前先看<a href={`${base}checks/`}>格式檢核</a>。
   </p>
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.what.id}>{S.what.label}</h2>
   <p>
@@ -198,8 +201,9 @@ const faq = {
   </p>
 
   {TYPES.map((t) => (
-    <section>
+    <section class="type">
       <h2 id={t.id}>{t.name}</h2>
+      {caseOf(t.keys[0]) && <span class="look"><SheetImage id={caseOf(t.keys[0]).slug} sizes="(min-width: 1024px) 22rem, 90vw" /></span>}
       <p><strong>什麼時候用：</strong>{t.when}</p>
       <p><strong>三段怎麼分：</strong>{t.sections}</p>
       <p><strong>主旨與期望語：</strong>{t.subject}</p>
@@ -231,7 +235,8 @@ const faq = {
       一樣有固定的段落與必填欄位。這五種涵蓋一般民眾會遇到的大部分情況。
     </p>
     {CITIZEN_TYPES.map((t) => (
-      <section>
+      <section class="ctype">
+        {citizensOf(t.name)[0] && <span class="look"><SheetImage id={`citizen-${citizensOf(t.name)[0].slug}`} sizes="14rem" /></span>}
         <h3>{t.name}</h3>
         <p><strong>什麼時候用：</strong>{t.when}</p>
         <p><strong>寫法重點：</strong>{t.subject}</p>
@@ -253,15 +258,16 @@ const faq = {
       英數 Times New Roman，機關全銜與文別 20 點字、主旨與說明 16 點字、發文資訊 12 點字、頁碼 10 點字。
       下載後在 Word 直接改成自己的內容。
     </p>
-    <ul class="templates">
+    <ul class="in-blanks">
       {downloads.templates.map((t) => (
         <li>
+          <SheetImage id={blankSheetId(t)} sizes="(min-width: 768px) 16rem, 45vw" />
           <a href={`${base}downloads/${t.path}`} download={t.filename}>{t.filename}</a>
           <span>{t.note}</span>
         </li>
       ))}
     </ul>
-    <p class="source">
+    <p class="in-note">
       規範原文與 PDF／DOC／ODT 原始檔：
       <a href={downloads.source.page} rel="noopener">國家發展委員會檔案管理局</a>。
       存證信函用紙另依<a href={downloads.postalGuide} rel="noopener">中華郵政</a>規定，本站不重製用紙；
@@ -285,32 +291,22 @@ const faq = {
 </ArticlePage>
 
 <style>
-  .rules li {
-    margin-block: 0.75rem;
-    line-height: 1.9;
+  .type p strong, .ctype p strong { font-family: var(--font-kai); font-weight: 400; color: var(--color-accent-dark); }
+  .look { display: block; --ratio: 0.72; --zoom: 1.25; --shift: 0.1; }
+  .prose-list { list-style: none; }
+  .ctype { padding-block: 1.25rem; border-top: 1px solid var(--color-line); }
+  .ctype .look { --ratio: 0.6; }
+  .ctype h3 { font-family: var(--font-kai); font-weight: 400; font-size: var(--text-xl); color: var(--color-primary); margin-top: 1rem; }
+  @media (min-width: 640px) {
+    .ctype { display: grid; grid-template-columns: 13rem minmax(0, 1fr); column-gap: 2rem; }
+    .ctype > * { grid-column: 2; }
+    .ctype .look { grid-column: 1; grid-row: 1 / 9; --ratio: 1.1; }
+    .ctype h3 { margin-top: 0; }
   }
-
-  .templates {
-    padding-inline-start: 0;
-    list-style: none;
-  }
-  .templates li {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .templates a {
-    color: var(--color-primary);
-  }
-  .templates span {
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-  }
-  .source {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
+  @media (min-width: 1024px) {
+    .type { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; column-gap: 2.5rem; align-content: start; }
+    .type > * { grid-column: 1; }
+    .type h2 { grid-column: 1 / 3; }
+    .type .look { grid-column: 2; grid-row: 2 / 9; --ratio: 1.12; --zoom: 1.16; --shift: 0.07; }
   }
 </style>

@@ -1,0 +1,12 @@
+---
+/** 橫列裡的一份文件：縮圖＋連結文字。沒有縮圖的（本票刻意不產圖）改放文別名稱。 */
+import SheetImage from './SheetImage.astro';
+import images from '../data/sheet-images.json';
+interface Props { id: string; href: string; kind?: string }
+const { id, href, kind = '' } = Astro.props;
+---
+
+<li>
+  <a href={href}>{images[id] ? <SheetImage id={id} sizes="(min-width: 768px) 18rem, 17rem" /> : <span class="none" data-kind={kind} aria-hidden="true"></span>}<slot /></a>
+  <slot name="after" />
+</li>

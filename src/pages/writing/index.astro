@@ -14,6 +14,7 @@
  * 點次（第 16、17、19、30～35 點、附錄 5）對照 104 年 7 月版手冊 PDF 查過。
  * 手冊改版時要重核點次，並重跑 `pnpm gen:gov-terms`（來源與版次從那份 JSON 取）。
  */
+import SheetStrip from '../../components/SheetStrip.astro';
 import ArticlePage from '../../layouts/ArticlePage.astro';
 import PageToc from '../../components/PageToc.astro';
 import terms from '../../data/gov-terms.json';
@@ -159,17 +160,19 @@ const faq = {
   description={description}
   heading="公文怎麼寫"
   lead="三段式不是填空題，函、簽、公告的三段也各不相同。先弄清楚每一段在回答什麼，再把話講清楚。以下依行政院文書處理手冊整理，每一節標了點次，要看原文請對照官方原檔。"
+  sheets={['road-repair']}
 >
-  <p class="cross">
+  <p class="in-cross">
     這頁講寫法。要看寫法落在真實公文裡長什麼樣，<a href={`${base}cases/`}>公文範例庫</a>每一則都是完整全文；
     稱謂語與期望語怎麼配對象，查<a href={`${base}usage/`}>公文用語表</a>。
   </p>
 
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.sections.id}>{S.sections.label}</h2>
-  <p class="basis">依據：手冊第 16 點第 3 款（分段要領）。</p>
+  <p class="in-note basis">依據：手冊第 16 點第 3 款（分段要領）。</p>
   <section class="seg">
+    <SheetStrip id="grant-settlement" top={0.308} height={0.07} alt="公文範例的主旨段" />
     <h3>主旨：這份公文要對方做什麼？</h3>
     <p>
       寫成一句話，句末接期望語。讀的人只看主旨就該知道要他做什麼、什麼時候前做完。
@@ -181,6 +184,7 @@ const faq = {
     </p>
   </section>
   <section class="seg">
+    <SheetStrip id="grant-settlement" top={0.374} height={0.18} alt="公文範例的說明段" />
     <h3>說明：為什麼？依據是什麼？前情如何？</h3>
     <p>
       主旨裝不下的事實、來源與理由放這裡。函覆的第一項先寫來文日期與字號，
@@ -188,18 +192,19 @@ const faq = {
     </p>
   </section>
   <section class="seg">
+    <SheetStrip id="grant-settlement" top={0.552} height={0.094} alt="公文範例的辦法段" />
     <h3>辦法：具體要對方怎麼做？</h3>
     <p>
       要求比「請查照」更具體時才需要這一段，例如請對方在某日前回填、派員出席、改正哪幾項。
       段名可以依內容換成「建議」「請求」「核示事項」；項目多到像一張表，就改成附件。
     </p>
   </section>
-  <p class="note">
+  <p class="in-note">
     三段不必湊滿。一段能講完的事寫一段就好，手冊明文允許，硬湊出來的說明段反而讓人找不到重點。
   </p>
 
   <h2 id={S.letter.id}>{S.letter.label}</h2>
-  <p class="basis">依據：手冊第 19 點第 3 款（稿之撰擬）。</p>
+  <p class="in-note basis">依據：手冊第 19 點第 3 款（稿之撰擬）。</p>
   <ol class="rules">
     <li><strong>期限沒寫進主旨。</strong>有辦理或回覆期限，寫在主旨，不要藏在說明第三項。</li>
     <li><strong>轉文照抄原文。</strong>轉行的公文要摘要來文重點，不寫「照錄原文，敘至某處」；真的太長就列為附件。</li>
@@ -211,7 +216,7 @@ const faq = {
   </ol>
 
   <h2 id={S.sign.id}>{S.sign.label}</h2>
-  <p class="basis">依據：手冊第 19 點第 1、2 款。</p>
+  <p class="in-note basis">依據：手冊第 19 點第 1、2 款。</p>
   <p>
     簽是對內陳報長官、請長官決定的文書，第三段叫<strong>擬辦</strong>，不叫辦法。
     寫簽的人要回答的是「我建議怎麼做」，所以擬辦是全篇的重點。
@@ -231,7 +236,7 @@ const faq = {
       <tr><td>以稿代簽</td><td>案情簡單或例行承轉，直接擬稿陳核，不另寫簽。</td></tr>
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     只是存查或很簡單的來文，可以直接在原件空白處簽擬，不必另起一份。
   </p>
 
@@ -264,7 +269,7 @@ const faq = {
   </ul>
 
   <h2 id={S.announce.id}>{S.announce.label}</h2>
-  <p class="basis">依據：手冊第 17 點第 3 款。</p>
+  <p class="in-note basis">依據：手冊第 17 點第 3 款。</p>
   <p>
     公告的對象是不特定的民眾，所以結構和函不同：<strong>主旨</strong>講公告的目的與要求、
     <strong>依據</strong>寫法規條文名稱或機關來函、<strong>公告事項</strong>分項列出要大家知道或遵守的事。
@@ -276,12 +281,12 @@ const faq = {
     <li>另有簡章、附表時，公告事項寫「參閱某某簡章」，不要把簡章內容再抄一遍。</li>
     <li>一般工程招標、標購物品的公告可以用定型化格式，不套三段式。</li>
   </ul>
-  <p class="note">
+  <p class="in-note">
     函、簽、公告的段名對照與用印方式，整理在<a href={`${base}doc-types/`}>文別怎麼選</a>。
   </p>
 
   <h2 id={S.fields.id}>{S.fields.label}</h2>
-  <p class="basis">依據：手冊第 31 點（並參附錄 6 的稿面範例）。</p>
+  <p class="in-note basis">依據：手冊第 31 點（並參附錄 6 的稿面範例）。</p>
   <p>
     正文以外，稿紙上還有一排欄位。填錯會直接影響對方怎麼辦這件事，下面是最常出問題的幾格。
   </p>
@@ -301,7 +306,7 @@ const faq = {
   </dl>
 
   <h2 id={S.cautions.id}>{S.cautions.label}</h2>
-  <p class="basis">依據：手冊第 16 點第 2 款（擬稿注意事項）。</p>
+  <p class="in-note basis">依據：手冊第 16 點第 2 款（擬稿注意事項）。</p>
   <p>送陳之前，自己先過一遍這幾件事。前四件是承辦被退稿最常見的原因。</p>
   <ol class="rules">
     <li><strong>人名、地名、日期、金額、條號再對一次。</strong>這一類錯，核稿的人通常看不出來，發出去才被對方抓到。</li>
@@ -317,13 +322,13 @@ const faq = {
   </ol>
 
   <h2 id={S.numbers.id}>{S.numbers.label}</h2>
-  <p class="basis">依據：手冊附錄 5「公文書橫式書寫數字使用原則」。</p>
+  <p class="in-note basis">依據：手冊附錄 5「公文書橫式書寫數字使用原則」。</p>
   <p>判斷的方法是看這個數字拿來做什麼：</p>
   <ul class="rules">
     <li><strong>用阿拉伯數字</strong>：會被拿來計算、比對或查詢的數字，例如日期、時間、編號、發文字號、電話、門牌、金額統計、計量單位。引述法規的條、項、款，也用阿拉伯數字（第 19 條第 2 項）。</li>
     <li><strong>用中文數字</strong>：描述性的詞、專有名詞與慣用語，例如「一律」「三讀」「第一線」、地名人名裡的數字。</li>
   </ul>
-  <p class="note">
+  <p class="in-note">
     制定或修正法規條文本身時另依中央法規標準法的寫法，那是法制作業，一般公文用不到。
     金額寫成「新臺幣伍拾萬元整」是另一回事（防竄改的大寫），換算與對照表在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
     完整的舉例一覽表在手冊附錄 5，請看<a href={source.url} rel="noopener">官方原檔</a>。
@@ -369,13 +374,13 @@ const faq = {
     本站的<a href={`${base}checks/`}>格式檢核</a>就是做這件事。
     簽稿是否相符、前後案情是否連貫、該會的單位有沒有會到，要知道這個案子先前發生什麼，得由人看。
   </p>
-  <p class="note">
+  <p class="in-note">
     這一整條流程都在機關的電子公文系統裡走。各縣市導入的 AI 工具接的是前面擬稿那一段，
     沒有一套去動這幾關；現況與行政院訂的界線在<a href={`${base}ai-official-document/`}>AI 寫公文現在做到哪</a>。
   </p>
 
   <h2 id={S.quality.id}>{S.quality.label}</h2>
-  <p class="basis">依據：公文程式條例第 8 條；手冊第 16 點第 1 款。</p>
+  <p class="in-note basis">依據：公文程式條例第 8 條；手冊第 16 點第 1 款。</p>
   <p>
     公文程式條例第 8 條要求公文「簡、淺、明、確」，手冊把它拆成正確、清晰、簡明、迅速、整潔、一致、完整七項。
     落到一份稿上，實際可以檢查的是：
@@ -389,7 +394,7 @@ const faq = {
   </ul>
 
   <h2 id={S.examples.id}>{S.examples.label}</h2>
-  <ul class="examples">
+  <ul class="in-files">
     {showcase.map((c) => (
       <li>
         <a href={`${base}cases/${c.slug}/`}>{c.seoTitle}</a>
@@ -397,7 +402,7 @@ const faq = {
       </li>
     ))}
   </ul>
-  <p class="note">
+  <p class="in-note">
     每一則都附<a href={`${base}checks/`}>格式檢核</a>逐條結果。
     完整清單在<a href={`${base}cases/`}>公文範例庫</a>；
     文別怎麼挑看<a href={`${base}doc-types/`}>文別怎麼選</a>；
@@ -405,89 +410,30 @@ const faq = {
     說明段要引哪一條法規，查<a href={`${base}terms/`}>用語與法規速查</a>。
   </p>
 
-  <p class="verified">
+  <p class="in-verified">
     依據：{source.issuer}{handbook}{source.edition}，<a href={source.url} rel="noopener">官方原檔</a>。
     本頁是依手冊整理的寫法說明，條文原文以官方版本為準；本站內容怎麼產生與核對，見<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
   </p>
 </ArticlePage>
 
 <style>
-  .niban ol {
-    margin: 0;
-    padding-left: 1.25em;
+  .basis { color: var(--color-accent-dark); }
+  .seg { padding-bottom: 1.5rem; border-bottom: 1px solid var(--color-line); }
+  .prose .seg h3, .seg h3 { margin-top: 1rem; }
+  .seg h3 { color: var(--color-primary); }
+  .eg { font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.7; }
+  .niban { font-family: var(--font-kai); }
+  .niban ol { padding-inline-start: 1.6em; list-style: trad-chinese-informal; }
+  .fields { border: 2px solid var(--color-text); }
+  .fields dt { font-family: var(--font-kai); font-size: var(--text-lg); line-height: 1.4; color: var(--color-primary); padding: 0.875rem 1rem 0; }
+  .fields dd { font-size: var(--text-xs); line-height: 1.75; color: var(--color-ink-soft); padding: 0.25rem 1rem 0.875rem; }
+  .fields dt ~ dt { border-top: 1px solid var(--color-text); }
+  @media (min-width: 1024px) {
+    .fields { display: grid; grid-template-columns: 15rem 1fr; }
+    .fields dt, .fields dd { padding: 1rem 1.25rem; }
+    .fields dd { border-inline-start: 1px solid var(--color-text); }
+    .fields dt ~ dt, .fields dt ~ dt + dd { border-top: 1px solid var(--color-text); }
   }
-  .cross {
-    background: var(--color-bg-light);
-    padding: 1rem 1.25rem;
-    border-radius: 0.375rem;
-  }
-  .seg {
-    margin-block: 2rem;
-  }
-  .basis {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .eg {
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-primary);
-    background: var(--color-bg-light);
-    font-size: var(--text-sm);
-  }
-  .rules li {
-    margin-block: 0.75rem;
-    line-height: 1.9;
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 1.5rem;
-  }
-  th,
-  td {
-    text-align: start;
-    vertical-align: top;
-    padding: 0.75rem;
-    border-bottom: 1px solid var(--color-line);
-    font-size: var(--text-sm);
-    line-height: 1.8;
-  }
-  .examples {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .examples li {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .examples span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .fields {
-    display: grid;
-    gap: 0.5rem 1rem;
-    margin-block: 1.5rem;
-  }
-  .fields dt {
-    font-weight: 600;
-    margin-top: 0.75rem;
-  }
-  .fields dd {
-    margin: 0;
-    font-size: var(--text-base);
-    line-height: 1.9;
-    color: var(--color-ink-soft);
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .verified {
-    margin-top: 3rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+
+  .rules strong { color: var(--color-primary); }
 </style>

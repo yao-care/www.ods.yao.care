@@ -836,11 +836,18 @@ canonical 與宣告一致、robots／抓取全正常；GSC 每日曝光 09-28～
 - 作者／審稿人資料在 `src/data/editorial.js`（`Byline.astro` 顯示、BaseLayout 補 JSON-LD），**空值不顯示，目前刻意全空**。
   只能填用戶提供、真實存在、同意具名的人；**不得捏造姓名、頭銜或證照**。
 
-## 2026-12 改版（首頁、`/cases/`、頁首頁尾）
+## 2026-12 改版（全站）
 
-- 新設計目前涵蓋首頁、`/cases/` 與全站頁首頁尾（`SiteHeader`／`SiteFooter`）；其他頁的內文版面還沒換。
-- 自架字型是**子集**（`scripts/gen-fonts.py`，黑體給 h1／h2 與站名、楷體給公文版面，站徽的「公」另切一支 `ods-mark`）。改了這兩頁的標題或範例後重跑；
-  沒重跑不會缺字，只是新字落回系統字型。
-- 公文縮圖 `public/img/sheets/` 與清單 `src/data/sheet-images.json` 由 `scripts/gen-sheet-images.mjs` 產生、要 commit。
-  **重烘案例資料或新增公文案例後要重跑**：缺圖會擋 build，內容過期不會有任何警告。
+- 全站同一套語彙：墨青桌面攤一張公文、2px 墨線表單、楷體寫條文與欄名、朱磚當批改的筆、直角。首頁與 `/cases/` 是 scoped 版面；
+  其他頁的 `<main>` 掛 `class="in"`，共用樣式（`.band`／`.in-form`／`.in-files`／`.in-rail`…）在 `global.css`。
+- 說明頁走 `ArticlePage`：`sheets`（頁首攤開的公文，`sheet-images.json` 的 id）、`<PageToc slot="toc">`、滿版橫帶放 `slot="after"`。
+  頁首元件是 `PageTop`。`UniqueContent` 的每一段都是滿版橫帶，不能放進 `.prose`。
+- `Typeset.astro` 在輸出後處理內文：三欄以上的表格手機改成逐列直排（要維持表格就加 `class="keep"`）、h2 依標點切段換行。只加標籤與屬性，不動文字。
+- 自架字型是**子集**（`scripts/gen-fonts.py`）：主檔收首頁與 `/cases/` 的字；內頁多出來的字切成 `ods-{kai,head}-<n>.woff2`，
+  `@font-face` 由腳本寫進 `global.css` 的標記區。改標題、公文或條文後，build 完重跑（沒重跑不會缺字，只是新字落回系統字型）：
+  `PLAYWRIGHT=… node scripts/collect-font-chars.mjs dist <字表.json>` → `python3 scripts/gen-fonts.py <TW-Kai.ttf> <NotoSansCJKtc-Black.otf> --inner <字表.json>`。
+- 公文縮圖 `public/img/sheets/` 與清單 `src/data/sheet-images.json` 由 `scripts/gen-sheet-images.mjs` 產生、要 commit（可只給幾個 id 重跑）。
+  **重烘案例資料、新增案例或改空白範本後要重跑**：缺圖會擋 build，內容過期不會有任何警告。
+  圖上的虛構姓名要遮成○：新範例出現新姓名時加進 `src/data/sheet.js` 的 `NAMES`。**本票不產圖**（同「不給 Word 檔」的理由）。
+  空白範本的段名在 `scripts/lib/blank-templates.mjs`，Word 與縮圖共用。
 - 照片與字型的來源、授權：`docs/design-2026-12-credits.json`。

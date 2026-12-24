@@ -179,8 +179,9 @@ const faq = {
   lead={`出差回來要填報告表，卡住的通常是三件事：住宿費能報多少、開自己的車怎麼折算、雜費要不要附單據。`
     + `這一頁把要點的條文與附表一的數額逐字放出來，並標出承辦最常記錯的那幾格。`
     + `現行版本是 ${src.edition}、${src.effective}。`}
+  sheets={['travel-expense-sign']}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.scope.id}>{S.scope.label}</h2>
   <blockquote>{pointOf('一').paras[0]}</blockquote>
@@ -193,7 +194,7 @@ const faq = {
     程序卻更細。那不是誰弄錯了，是要點自己留的空間：
   </p>
   <blockquote>{pointOf('十五').paras.join('')}</blockquote>
-  <p class="note">
+  <p class="in-note">
     <strong>實務上的順序是：先看自己機關的規定，對不上再回來對這一份。</strong>
     機關版本只能在這份要點所定的範圍內，也就是可以更嚴、不能更寬。
   </p>
@@ -213,7 +214,7 @@ const faq = {
       ))}
     </tbody>
   </table>
-  <p class="note">
+  <p class="in-note">
     在同一個地方待久了，住宿費要打折：
   </p>
   <blockquote>{pointOf('十一').paras[0]}</blockquote>
@@ -227,7 +228,7 @@ const faq = {
   <blockquote>{pointOf('五').paras.slice(0, 3).join('')}</blockquote>
   <p>哪些工具算交通費、哪些要附票根：</p>
   <blockquote>{pointOf('五').paras[3]}</blockquote>
-  <p class="note">
+  <p class="in-note">
     <strong>當日往返或使用經費結報系統報支的，不必附票根</strong> ——
     這一句不是新的，前一版（108-11-26 院授主預字第 1080102859 號函修正、自 109-01-01 生效）就有了。
     114 新制在這一項改的是<strong>範圍</strong>：要附票根的從「飛機、高鐵、有分等的船舶」
@@ -238,7 +239,7 @@ const faq = {
   <blockquote>{pointOf('五').paras[4]}</blockquote>
   <p>開自己的車或租車、共享車：</p>
   <blockquote>{pointOf('五').paras.slice(5, 7).join('')}</blockquote>
-  <p class="note">
+  <p class="in-note">
     每公里的錢是<strong>一口價</strong>，油料、過路（橋）費、停車費都已經在裡面，不能再列一筆。
     出了事故也不能用公款修車或賠人。
     <strong>每公里三元／二元這個算法本身就是 114 新制</strong> ——
@@ -257,7 +258,7 @@ const faq = {
   </p>
   <p>另一格最容易記錯的是「假日」。它不是週末的意思：</p>
   <blockquote>{noteOf(1)}</blockquote>
-  <p class="note">
+  <p class="in-note">
     照這個定義推，以週六、週日、週一放假的三天連假為例：放假日是六、日、一，
     再依定義加上前一天的週五、扣掉最後一天的週一 —— 所以
     <strong>週五、週六、週日這三晚算假日價，週一那晚算平日價</strong>。
@@ -273,7 +274,7 @@ const faq = {
     但備註三後半段留了空間：機關可以改成按公里數、小時數或出差地點計支，
     所以你機關的表格上可能根本沒有「雜費」這一欄，而是換算好的固定金額。
   </p>
-  <p class="note">
+  <p class="in-note">
     套裝行程（含住宿與交通一起買的）另有一條算法：
   </p>
   <blockquote>{noteOf(0)}</blockquote>
@@ -282,7 +283,7 @@ const faq = {
   <blockquote>{pointOf('四').paras[0]}</blockquote>
   <p>旅費算到哪一天、請假怎麼扣：</p>
   <blockquote>{pointOf('十三').paras.join('')}</blockquote>
-  <p class="note">
+  <p class="in-note">
     患病那一項只放寬雜費，住宿費仍然要有單據；而且限的是「突發之重病、經醫院證明必須住院治療」，
     門診拿藥不算。
   </p>
@@ -309,12 +310,12 @@ const faq = {
     「{toCurrency(a.lodgingWeekday).text}」，看
     <a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
   </p>
-  <p class="note">
+  <p class="in-note">
     簽的三段怎麼分、擬稿有哪些規定，在<a href={`${base}writing/`}>公文怎麼寫</a>；
     空白的簽用 Word 範本在<a href={`${base}templates/`}>Word 範本下載</a>。
   </p>
 
-  <p class="verified">
+  <p class="in-verified">
     條文與附表一數額逐字取自 {src.issuer}《{src.name}》{src.edition}、{src.effective}
     （資料產生日期 {travel._generated}）。
     正式出處：<a href={src.url} rel="noopener">行政院主計總處法規系統</a>；
@@ -324,33 +325,6 @@ const faq = {
 </ArticlePage>
 
 <style>
-  blockquote {
-    margin: 0.75rem 0 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-primary);
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-    line-height: 2;
-  }
-  .plain {
-    font-size: var(--text-sm);
-  }
-  .num {
-    font-size: var(--text-sm);
-    white-space: nowrap;
-  }
-  .rules li {
-    margin-block: 0.75rem;
-    line-height: 1.9;
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .verified {
-    margin-top: 3rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
+  .num { font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.5; color: var(--color-primary); }
+  @media (min-width: 768px) { .num { white-space: nowrap; } }
 </style>

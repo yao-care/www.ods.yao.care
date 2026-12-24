@@ -13,6 +13,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteHeader from '../../components/SiteHeader.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
+import PageTop from '../../components/PageTop.astro';
+import SheetImage from '../../components/SheetImage.astro';
+import RailItem from '../../components/RailItem.astro';
+import { blankSheetId } from '../../data/sheet.js';
+import Typeset from '../../components/Typeset.astro';
+import images from '../../data/sheet-images.json';
 import CaseDemo from '../../components/CaseDemo.astro';
 import UniqueContent from '../../components/UniqueContent.astro';
 import MergedVariant from '../../components/MergedVariant.astro';
@@ -37,6 +43,7 @@ const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
 
+const docTypeOf = (key) => index.items.find((i) => i.key === key)?.doc_type ?? '';
 const docType = payload.draft.doc_type;
 const isSettlement = docType === '和解書';
 // 判決實例與未成年人、保險那一大段原本兩則和解書全文重複（約 3,000 字，頁間重複最多的一塊）。
@@ -143,18 +150,25 @@ const faq = {
 
 <BaseLayout schemas={[articleSchema, faq]} title={`${meta.seoTitle}｜公文 AI`} description={description}>
   <SiteHeader />
-  <main id="main">
-    <nav class="crumb" aria-label="麵包屑">
-      <a href={`${base}private-documents/`}>民間書件</a> <span>/</span> <span>{meta.category}</span>
-    </nav>
-
-    <h1>{meta.seoTitle}</h1>
-    <p class="lead">{meta.lead}</p>
+  <main id="main" class="in">
+    <PageTop heading={meta.seoTitle} lead={meta.lead} sheets={images[`private-${meta.slug}`] ? [`private-${meta.slug}`] : []}>
+      <nav slot="crumb" class="in-crumb" aria-label="麵包屑">
+        <a href={`${base}private-documents/`}>民間書件</a> <span>/</span> <span>{meta.category}</span>
+      </nav>
+      <dl class="in-facts">
+        <div><dt>文別</dt><dd>{docType}</dd></div>
+        <div><dt>對象</dt><dd>{listing?.receiver ?? '無'}</dd></div>
+        <div><dt>檢核</dt><dd>{payload.checks.length - failed.length}/{payload.checks.length} 通過</dd></div>
+      </dl>
+    </PageTop>
+    <Typeset>
 
     {isLoan && download && (
-      <section class="get-file" id="download">
+      <section class="band paper" id="download">
+        <div class="in-wrap split">
         <h2>先拿檔案</h2>
-        <ul class="downloads">
+        <div>
+        <ul class="in-files">
           <li>
             <a href={`${base}downloads/${download.path}`} download={download.filename}>借據範本（填好的）.docx</a>
             <span>30 萬元、匯款交付、一年後一次返還、不計利息的完整寫法，姓名與日期改成自己的</span>
@@ -168,15 +182,17 @@ const faq = {
             </li>
           )}
         </ul>
-        <p class="note">
+        <p class="in-note after">
           Word 或 LibreOffice 開啟就能改，不用註冊。下載前先看下面那張表，
           <a href="#checklist">七個欄位</a>少一個，日後要對方還錢就多一道舉證。
         </p>
+        </div>
+        </div>
       </section>
     )}
 
     {settlementFull ? (
-      <section class="danger" id="before-signing">
+      <section class="danger band" id="before-signing"><div class="in-wrap">
         <h2 class="danger-title">簽之前先看這一段</h2>
         <p>
           民法第 737 條：<strong>和解有使當事人所拋棄之權利消滅的效力</strong>。
@@ -298,9 +314,9 @@ const faq = {
           走<strong>鄉鎮市區調解委員會</strong>（免費，調解書經法院核定有執行力）或先諮詢律師，
           不要自己簽。本頁提供的是結構與用字參考，不是法律意見。
         </p>
-      </section>
+      </div></section>
     ) : isSettlement ? (
-      <section class="danger">
+      <section class="danger band"><div class="in-wrap">
         <h2 class="danger-title">簽之前先看這一段</h2>
         <p>
           民法第 737 條：<strong>和解有使當事人所拋棄之權利消滅的效力</strong>。
@@ -311,16 +327,16 @@ const faq = {
           以及當事人有未成年人時誰能簽，整理在
           <a href={`${base}private-documents/settlement-traffic-accident/#before-signing`}>車禍和解書那一則</a>。
         </p>
-      </section>
+      </div></section>
     ) : (
-      <p class="caution">
+      <div class="caution"><div class="in-wrap"><p>
         機關或對方另有制式表格時<strong>以那份為準</strong>。這類文件多半由受理單位自訂格式，
         先到該機關網站找有沒有；沒有再用這裡的通用結構。本頁內容為虛構案例，不代表法律意見。
-      </p>
+      </p></div></div>
     )}
 
     {meta.noDownload && (
-      <section class="danger">
+      <section class="danger band"><div class="in-wrap">
         <h2 class="danger-title">這一份站上不給 Word 檔，先看為什麼</h2>
         <p>
           找空白本票檔的人很多，但這一頁刻意沒有下載連結。
@@ -352,16 +368,16 @@ const faq = {
         <ol class="note-items" id="note-items">
           {NOTE_ITEMS.map((t) => <li>{t}</li>)}
         </ol>
-        <p class="note">
+        <p class="in-note">
           同條後段另有補充：未載到期日者視為見票即付；未載受款人者以執票人為受款人；
           未載發票地者以發票人之營業所、住所或居所所在地為發票地；未載付款地者以發票地為付款地。
           見票即付並不記載受款人之本票，金額須在五百元以上。
         </p>
-      </section>
+      </div></section>
     )}
 
     {isLoan && (
-      <section class="checklist" id="checklist">
+      <section class="checklist band" id="checklist"><div class="in-wrap">
         <h2>借錢給親友那天，借據要寫的七個欄位</h2>
         <p>
           借據沒有法定格式，寫在 A4 白紙上、手寫或打字都可以。
@@ -414,7 +430,7 @@ const faq = {
           兩個欄位看起來很像，責任差很多。借據上多一個人名卻沒寫他是什麼身分，
           日後連他是保證人、見證人還是共同借款人都說不清。
         </p>
-        <ul class="watch">
+        <ul class="in-watch">
           <li>
             <strong>保證人</strong>：借款人不還時由他代為償還（民法第 739 條）。要寫明他保證的是哪一筆、
             含不含利息。保證人可以先要求你對借款人的財產強制執行，執行沒有結果他才還（第 745 條）；
@@ -430,11 +446,11 @@ const faq = {
             找兩位在場的人簽，不要事後補。
           </li>
         </ul>
-      </section>
+      </div></section>
     )}
 
     {isLoan && (
-      <section class="danger" id="vs-promissory">
+      <section class="danger band" id="vs-promissory"><div class="in-wrap">
         <h2 class="danger-title">借據跟本票不是同一件事，差別很大</h2>
         <table class="gap-table">
           <thead><tr><th></th><th>借據</th><th>本票</th></tr></thead>
@@ -460,19 +476,15 @@ const faq = {
           同樣的理由，站上也不重製中華郵政的存證信函用紙。要開本票請用票據用紙，
           金額與到期日<strong>當場填齊</strong>，並自行確認法律效果。
         </p>
-      </section>
+      </div></section>
     )}
-
-    <dl class="facts">
-      <div><dt>文別</dt><dd>{docType}</dd></div>
-      <div><dt>對象</dt><dd>{listing?.receiver ?? '無'}</dd></div>
-      <div><dt>檢核</dt><dd>{payload.checks.length - failed.length}/{payload.checks.length} 通過</dd></div>
-    </dl>
 
     <UniqueContent data={uq} part="intro" />
 
+    <section class="band paper in-try">
+    <div class="in-wrap">
     <h2>試做這個範例</h2>
-    <p class="note">流程與實際使用相同。範例內容可以看，改成自己的事情需要建立工作區。</p>
+    <p class="in-note">流程與實際使用相同。範例內容可以看，改成自己的事情需要建立工作區。</p>
     <CaseDemo
       family="private"
       scenario={payload.scenario}
@@ -481,6 +493,8 @@ const faq = {
       receiver={listing?.receiver ?? null}
       download={download}
     />
+    </div>
+    </section>
 
     <UniqueContent data={uq} part="body" />
 
@@ -497,13 +511,15 @@ const faq = {
     ))}
 
     {download && !isLoan && (
-      <>
+      <section class="band dark get-band">
+        <div class="in-wrap get">
+        <div>
         <h2>下載 Word 自己改</h2>
-        <p class="note">
+        <p class="lede">
           民間書件沒有法定強制格式；這裡只沿用{downloads.source.name}的紙張、邊界與字級，
           讓下載檔看起來是一套。姓名、身分證統一編號、地址、電話與日期都是待填欄位。
         </p>
-        <ul class="downloads">
+        <ul class="in-files">
           <li>
             <a href={`${base}downloads/${download.path}`} download={download.filename}>
               {meta.seoTitle}.docx
@@ -519,264 +535,97 @@ const faq = {
             </li>
           )}
         </ul>
-      </>
+        </div>
+        {blankTemplate && <div class="in-blank"><SheetImage id={blankSheetId(blankTemplate)} sizes="26rem" /></div>}
+        </div>
+      </section>
     )}
 
+    <section class="band">
+    <div class="in-wrap split">
     <h2>這種文件常踩的點</h2>
-    <ul class="watch">
+    <div>
+    <ul class="in-watch">
       {meta.watchOut.map((w) => <li>{w}</li>)}
     </ul>
-    <p class="note">
+    <p class="in-note">
       金額要寫成國字大寫的，對照表與換算在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>；
       要寄給對方留證據的，看<a href={`${base}citizens/certified-letter-guide/`}>存證信函怎麼寄</a>。
     </p>
+    </div>
+    </div>
+    </section>
 
-    {related.length > 0 && (
-      <>
-        <h2>同類文件</h2>
-        <ul class="related">
-          {related.map((r) => (
-            <li><a href={`${base}private-documents/${r.slug}/`}>{r.seoTitle}</a></li>
-          ))}
-        </ul>
-      </>
+    {(related.length > 0 || others.length > 0) && (
+      <section class="band paper">
+        <div class="in-wrap kin" style={related.length && others.length ? `--cols:minmax(0,${related.length}fr) minmax(0,${others.length}fr)` : undefined}>
+        {related.length > 0 && (
+          <div>
+          <h2>同類文件</h2>
+          <ul class="in-rail">
+            {related.map((r) => (
+              <RailItem id={`private-${r.slug}`} href={`${base}private-documents/${r.slug}/`} kind={docTypeOf(r.key)}>{r.seoTitle}</RailItem>
+            ))}
+          </ul>
+          </div>
+        )}
+        {others.length > 0 && (
+          <div>
+          <h2>其他民間書件</h2>
+          <ul class="in-rail">
+            {others.map((r) => (
+              <RailItem id={`private-${r.slug}`} href={`${base}private-documents/${r.slug}/`} kind={docTypeOf(r.key)}>{r.seoTitle}</RailItem>
+            ))}
+          </ul>
+          </div>
+        )}
+        </div>
+      </section>
     )}
 
-    {others.length > 0 && (
-      <>
-        <h2>其他民間書件</h2>
-        <ul class="related">
-          {others.map((r) => (
-            <li><a href={`${base}private-documents/${r.slug}/`}>{r.seoTitle}</a></li>
-          ))}
-        </ul>
-      </>
-    )}
-
-    <section class="cta-box">
+    <section class="band brick">
+      <div class="in-wrap">
       <h2>換成自己的事情試試</h2>
-      <p>
+      <p class="lede">
         個人或企業可以直接建立工作區，把範例換成自己的事實與對象；
         產出會重新跑一次檢核，包含切結書與委託書那句責任文句在不在。
       </p>
-      <div class="cta-row">
-        <a class="primary" {...SERVICE_LINKS.selfRegister('private_self_register')}>建立個人工作區</a>
-        <a class="secondary" href={`${base}private-documents/`}>看其他民間書件</a>
+      <div class="in-btns">
+        <a class="in-btn" {...SERVICE_LINKS.selfRegister('private_self_register')}>建立個人工作區</a>
+        <a class="in-btn line" href={`${base}private-documents/`}>看其他民間書件</a>
+      </div>
       </div>
     </section>
+    </Typeset>
   </main>
   <SiteFooter />
 </BaseLayout>
 
+
 <style>
-  main {
-    max-width: 60rem;
-    margin: 0 auto;
-    padding: 2rem 1.25rem 4rem;
-  }
-  .crumb {
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-  }
-  .crumb a {
-    color: inherit;
-  }
-  h1 {
-    font-size: var(--text-2xl);
-    line-height: 1.3;
-    margin-top: 0.5rem;
-  }
-  h2 {
-    font-size: var(--text-xl);
-    margin-top: 3rem;
-  }
-  .lead {
-    font-size: var(--text-base);
-    line-height: 1.9;
-    color: var(--color-ink-soft);
-    max-width: 46rem;
-  }
-  .danger {
-    margin-block: 1.5rem;
-    padding: 1.25rem 1.5rem;
-    border: 2px solid var(--color-critical);
-    border-radius: 0.375rem;
-    background: var(--color-bg-light);
-  }
-  .danger-title {
-    margin-top: 0;
-    font-size: var(--text-lg);
-    color: var(--color-critical);
-  }
-  .danger p,
-  .danger li {
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .danger ul,
-  .danger .note-items {
-    display: grid;
-    gap: 0.5rem;
-    padding-inline-start: 1.25rem;
-  }
-  .danger h3 {
-    font-size: var(--text-base);
-    margin-bottom: 0.5rem;
-  }
-  .danger-sub {
-    margin-top: 2rem;
-    font-size: var(--text-lg);
-  }
-  .ruling {
-    margin: 0.75rem 0;
-    padding: 0.75rem 1rem;
-    border-inline-start: 3px solid var(--color-warn);
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-    line-height: 2;
-  }
-  .gap-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-block: 1rem;
-  }
-  .checklist .gap-table th,
-  .checklist .gap-table td,
-  #vs-promissory .gap-table th,
-  #vs-promissory .gap-table td {
-    font-size: var(--text-sm);
-    line-height: 1.8;
-    text-align: start;
-    vertical-align: top;
-    padding: 0.625rem 0.5rem;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .checklist .gap-table :is(th, td):first-child,
-  #vs-promissory .gap-table :is(th, td):first-child {
-    white-space: nowrap;
-  }
-  .checklist .gap-table th,
-  #vs-promissory .gap-table th {
-    color: var(--color-ink-soft);
-  }
-  .get-file {
-    margin-block: 1.5rem;
-    padding: 1.25rem 1.5rem;
-    border: 2px solid var(--color-primary);
-    border-radius: 0.375rem;
-  }
-  .get-file h2 {
-    margin-top: 0;
-    font-size: var(--text-lg);
-  }
-  .get-file .downloads a {
-    font-size: var(--text-base);
-    color: var(--color-primary);
-  }
-  .checklist p {
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .checklist h3 {
-    font-size: var(--text-lg);
-    margin-top: 2rem;
-  }
-  .danger-note {
-    margin-bottom: 0;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--color-line);
-  }
-  .caution {
-    margin-block: 1.5rem;
-    padding: 0.875rem 1.125rem;
-    border-inline-start: 3px solid var(--color-warn);
-    background: var(--color-bg-light);
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.5rem;
-    margin-block: 1.5rem;
-    padding: 1rem 1.25rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.375rem;
-  }
-  .facts div {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .facts dt {
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-  }
-  .facts dd {
-    margin: 0;
-    font-size: var(--text-sm);
-  }
-  .downloads,
-  .watch,
-  .related {
-    display: grid;
-    gap: 0.75rem;
-    padding-inline-start: 1.25rem;
-  }
-  .downloads {
-    list-style: none;
-    padding: 0;
-  }
-  .downloads li {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .downloads span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .watch li,
-  .related li {
-    font-size: var(--text-base);
-    line-height: 1.9;
-  }
-  .note {
-    font-size: var(--text-sm);
-    line-height: 1.9;
-    color: var(--color-ink-soft);
-  }
-  .cta-box {
-    margin-top: 3rem;
-    padding: 1.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: 0.375rem;
-    background: var(--color-bg-light);
-  }
-  .cta-box h2 {
-    margin-top: 0;
-  }
-  .cta-box p {
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 1rem;
-  }
-  .cta-row a {
-    padding: 0.625rem 1.125rem;
-    border-radius: 0.25rem;
-    font-size: var(--text-sm);
-    text-decoration: none;
-  }
-  .cta-row .primary {
-    background: var(--color-primary);
-    color: var(--color-white);
-  }
-  .cta-row .secondary {
-    border: 1px solid var(--color-line);
-    color: var(--color-text);
+  .kin { display: grid; gap: 3rem; min-width: 0; }
+  .kin > div { min-width: 0; }
+  .after { margin-top: 1rem; }
+  /* 法律後果的警語：朱磚粗線起頭，標題在左、內文在右 */
+  .danger { border-top: 0.75rem solid var(--color-accent-dark); }
+  .danger-title { color: var(--color-accent-dark); }
+  .danger .in-wrap > * + *, .checklist .in-wrap > * + * { margin-top: 1rem; }
+  .danger .in-wrap > h3, .checklist .in-wrap > h3 { margin-top: 2.5rem; }
+  .danger ul { margin-bottom: 0; padding: 0; list-style: none; border-top: 1px solid var(--color-line); }
+  .danger ul > li { padding-block: 0.875rem; border-bottom: 1px solid var(--color-line); }
+  .danger-note { padding-top: 1rem; border-top: 2px solid var(--color-accent-dark); }
+  .note-items { margin-bottom: 0; padding: 0 0 0 2.4em; list-style: trad-chinese-informal; font-family: var(--font-kai); font-size: var(--text-lg); line-height: 1.7; }
+  .caution { background: var(--color-paper); border-top: 0.375rem solid var(--color-accent-dark); padding-block: 1.125rem; font-size: var(--text-xs); line-height: 1.8; }
+  .caution strong { color: var(--color-accent-dark); }
+  @media (min-width: 1024px) {
+    .kin { grid-template-columns: var(--cols, minmax(0, 1fr)); column-gap: 2.5rem; }
+    .kin :global(.in-rail) { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .kin h2 { font-size: var(--text-lg); }
+    .caution { font-size: var(--text-sm); }
+    .danger .in-wrap, .checklist .in-wrap { display: grid; grid-template-columns: 22rem minmax(0, 1fr); column-gap: 4rem; align-items: start; }
+    .danger .in-wrap > *, .checklist .in-wrap > * { grid-column: 2; }
+    .danger .in-wrap > :is(h2, h3), .checklist .in-wrap > :is(h2, h3) { grid-column: 1; }
+    .danger .in-wrap > h2 + *, .checklist .in-wrap > h2 + * { margin-top: 0; }
+    .danger .in-wrap > h3 + *, .checklist .in-wrap > h3 + * { margin-top: 2.5rem; }
   }
 </style>

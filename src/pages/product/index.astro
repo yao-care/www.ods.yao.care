@@ -106,8 +106,9 @@ const faq = faqPage([
     + '與電子公文系統、公文線上簽核的分工，機關導入方式與三種客群各自的工作區。'}
   heading="公文 AI 系統"
   lead="這套東西解決的是「開案的時候不知道怎麼下筆」與「送出去被格式退回」這兩件事。"
+  sheets={['subsidy-application', 'procurement-sign']}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <section>
     <h2 id={S.what.id}>{S.what.label}</h2>

@@ -1,0 +1,30 @@
+---
+import { segments } from '../data/segments.js';
+/**
+ * 內文輸出後的排版處理，只加標籤與屬性、不動文字：
+ * 1. h2 依標點切段（segments.js），避免斷在詞中間。
+ * 2. 包住內文的表格：三欄以上的加 class="stack" 並替每格補上 data-label（取自該表的 thead），
+ * 手機就能把一列排成一塊，不必左右捲。文字不變，只加屬性；要維持表格原樣的加 class="keep"。
+ */
+const html = await Astro.slots.render('default');
+const text = (h: string) => h.replace(/<[^>]+>/g, '').trim();
+const out = html.replace(/<table\b([^>]*)>([\s\S]*?)<\/table>/g, (all: string, attrs: string, body: string) => {
+  const labels = [...(body.match(/<thead\b[\s\S]*?<\/thead>/)?.[0] ?? '').matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1]));
+  if (labels.length < 3 || /\bkeep\b/.test(attrs)) return all;
+  const next = /class="/.test(attrs) ? attrs.replace('class="', 'class="stack ') : `${attrs} class="stack"`;
+  const rows = body.replace(/(<tbody\b[^>]*>)([\s\S]*?)(<\/tbody>)/g, (_: string, a: string, b: string, c: string) =>
+    a + b.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (tr: string) => {
+      let i = 0;
+      return tr.replace(/<(td|th)\b([^>]*)>/g, (_t: string, tag: string, at: string) => {
+        const label = labels[i++];
+        return label && !/colspan/.test(at) ? `<${tag}${at} data-label="${label}">` : `<${tag}${at}>`;
+      });
+    }) + c);
+  return `<table${next}>${rows}</table>`;
+}).replace(/(<h2\b[^>]*>)([^<]+)(<\/h2>)/g, (all: string, a: string, t: string, c: string) => {
+  const parts = segments(t.trim());
+  return parts.length < 2 ? all : a + parts.map((x: string) => `<span>${x}</span>`).join('') + c;
+});
+---
+
+<Fragment set:html={out} />

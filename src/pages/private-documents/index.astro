@@ -8,6 +8,9 @@
  * Bing 需求量實測：委託書 1,865／切結書 958／授權書 536／聲明書 293，
  * 站上原本一頁都沒有，同期 GSC 這些字本網域一次曝光都沒有。
  */
+import SheetImage from '../../components/SheetImage.astro';
+import images from '../../data/sheet-images.json';
+import { blankSheetId } from '../../data/sheet.js';
 import ArticlePage from '../../layouts/ArticlePage.astro';
 import UniqueContent from '../../components/UniqueContent.astro';
 import { uniqueFor } from '../../data/unique.js';
@@ -211,8 +214,9 @@ const faq = {
   description={description}
   heading="民間書件"
   lead="委託、授權、切結、聲明、和解，以及公司開給員工的在職與離職證明 —— 這幾種都是立書人自己出具、載明事實的文件。難的是知道哪一段該寫什麼、以及哪些情況根本不該自己寫。"
+  sheets={['private-power-of-attorney-vehicle', 'private-affidavit-lost-document', 'private-loan-iou']}
 >
-  <PageToc items={Object.values(S)} />
+  <PageToc slot="toc" items={Object.values(S)} />
 
   <h2 id={S.what.id}>{S.what.label}</h2>
   <p>
@@ -227,7 +231,7 @@ const faq = {
     真正在管內容的是個別作用法規，例如土地登記規則第 97 條把「如有不實，出賣人願負法律責任」
     這句話直接寫進條文。
   </p>
-  <p class="caution">
+  <p class="in-warn">
     <strong>先確認受理單位有沒有制式表格。</strong>
     有表格就用那一份 —— 那些表格的用字往往是法規逐字規定的，自己寫反而會被退。
     <strong>政府採購</strong>（工程會有全國統一版的廠商切結書與投標廠商聲明書，隨修法更新版次）、
@@ -258,12 +262,12 @@ const faq = {
       對私人相對人則有民法第 107 條的善意第三人保護。收回文件、通知對方，兩件都要做。
     </li>
   </ol>
-  <p class="caution">
+  <p class="in-warn">
     <strong>公開發行公司的股東會委託書不能自己寫。</strong>
     依「公開發行公司出席股東會使用委託書規則」第 2 條，用紙以公司印發者為限；
     第 22 條規定用紙非公司印發的，代理表決權不予計算。請向該公司或股務代理機構索取。
   </p>
-  <p class="danger-inline">
+  <p class="in-warn">
     <strong>本票要單獨提醒：</strong>本票不是「比較有效的借據」。
     票據法第 123 條讓執票人可以<strong>聲請法院裁定後直接強制執行</strong>，不必先打民事官司；
     第 11 條第 2 項又讓善意執票人取得已具備應記載事項的票據時，發票人不得主張無效
@@ -273,13 +277,13 @@ const faq = {
     這正是它與文具店那種空白格子的差別。風險的完整說明在
     <a href={`${base}private-documents/loan-iou/`}>借據那一頁</a>。
   </p>
-  <p class="danger-inline">
+  <p class="in-warn">
     <strong>離職證明要單獨提醒：</strong>離職原因照實寫。
     資遣、關廠、歇業、解散、破產宣告這類屬「非自願離職」（就業保險法第 11 條第 3 項），
     寫成「個人因素」會讓勞工<strong>請領不到失業給付</strong> ——
     離職證明文件應載明申請人姓名、投保單位名稱及離職原因，是同法第 25 條第 4 項明定的。
   </p>
-  <p class="danger-inline">
+  <p class="in-warn">
     <strong>和解書要單獨提醒：</strong>民法第 737 條的和解會使所拋棄之權利消滅。
     臺灣新竹地方法院 110 年度簡上字第 111 號 —— 一份 3,000 元的和解書，
     因為「並無其他損害賠償請求權保留之陳述或記載」，關掉了事後 1,253 萬元的請求。
@@ -293,7 +297,7 @@ const faq = {
     沒有的話（切結書、聲明書、和解書、借據都是）才輪得到我們產。
     下面幾種是<strong>刻意不產出</strong>的，而且理由都不是「我們謹慎」，是白紙黑字寫著後果。
   </p>
-  <dl class="not-produced">
+  <dl class="not-produced in-form">
     <div>
       <dt>移工的入國工作費用及工資切結書</dt>
       <dd>
@@ -360,23 +364,26 @@ const faq = {
       </dd>
     </div>
   </dl>
-  <p class="note">
+  <p class="in-note">
     地政的部分表格同樣以機關版本為準，但<strong>優先購買權切結是個例外</strong> ——
     土地登記規則第 97 條把切結字樣直接寫進條文（「如有不實，出賣人願負法律責任」），
     <strong>字樣是法定的、格式不是</strong>，所以那一種產得出來。
   </p>
 
   {TYPES.map((t) => (
-    <section>
+    <section class="type">
       <h2 id={t.id}>{t.name}</h2>
       <p><strong>什麼時候用：</strong>{t.when}</p>
       <p><strong>段落：</strong>{sectionsOf(t.key).join('、')}</p>
-      <p class="note">{t.note}</p>
-      <ul class="examples">
+      <p class="in-note">{t.note}</p>
+      <ul class="looks">
         {PRIVATE_DOCS.filter((d) => docTypeOf(d.key) === t.name).map((d) => (
           <li>
-            <a href={`${base}private-documents/${d.slug}/`}>{d.seoTitle}</a>
-            <span>{d.lead}</span>
+            {images[`private-${d.slug}`] && <SheetImage id={`private-${d.slug}`} sizes="(min-width: 640px) 18rem, 90vw" />}
+            <div>
+              <a href={`${base}private-documents/${d.slug}/`}>{d.seoTitle}</a>
+              <span>{d.lead}</span>
+            </div>
           </li>
         ))}
       </ul>
@@ -387,7 +394,7 @@ const faq = {
   {PRIVATE_CATEGORIES.map((cat) => (
     <section>
       <h3>{cat}</h3>
-      <ul class="examples">
+      <ul class="in-files">
         {PRIVATE_DOCS.filter((d) => d.category === cat).map((d) => (
           <li>
             <a href={`${base}private-documents/${d.slug}/`}>{d.seoTitle}</a>
@@ -398,88 +405,48 @@ const faq = {
     </section>
   ))}
 
-  <UniqueContent data={uniqueFor('private-documents')} part="intro" />
+  <Fragment slot="after">
+    <UniqueContent data={uniqueFor('private-documents')} part="intro" />
     <UniqueContent data={uniqueFor('private-documents')} part="body" />
 
-    <h2 id={S.templates.id}>{S.templates.label}</h2>
-  <p>不想從範例改的，直接下載空白的。</p>
-  <ul class="files">
-    {blankTemplates.map((t) => (
-      <li>
-        <a href={`${base}downloads/${t.path}`} download={t.filename}>{t.filename}</a>
-        <span>{t.note}</span>
-      </li>
-    ))}
-  </ul>
-  <p class="note">
-    公文的空白範本（函、書函、公告、簽、開會通知單）在<a href={`${base}templates/`}>Word 範本下載</a>；
-    金額要寫成國字大寫的，對照表與換算在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
-  </p>
-
-  <p>
-    要把範例換成自己的事情，
-    <a {...SERVICE_LINKS.selfRegister('private_index_self_register')}>建立個人工作區</a>即可開始。
-  </p>
+    <section class="band paper">
+      <div class="in-wrap">
+        <h2 id={S.templates.id}>{S.templates.label}</h2>
+        <p class="lede">不想從範例改的，直接下載空白的。</p>
+        <ul class="in-blanks">
+          {blankTemplates.map((t) => (
+            <li>
+              <SheetImage id={blankSheetId(t)} sizes="(min-width: 640px) 18rem, 45vw" />
+              <a href={`${base}downloads/${t.path}`} download={t.filename}>{t.filename}</a>
+              <span>{t.note}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="lede">
+          公文的空白範本（函、書函、公告、簽、開會通知單）在<a href={`${base}templates/`}>Word 範本下載</a>；
+          金額要寫成國字大寫的，對照表與換算在<a href={`${base}numbers/`}>數字大寫怎麼寫</a>。
+        </p>
+        <p class="lede">
+          要把範例換成自己的事情，
+          <a {...SERVICE_LINKS.selfRegister('private_index_self_register')}>建立個人工作區</a>即可開始。
+        </p>
+      </div>
+    </section>
+  </Fragment>
 </ArticlePage>
 
 <style>
-  .not-produced {
-    display: grid;
-    gap: 1.25rem;
-    margin-block: 1.5rem;
-  }
-  .not-produced dt {
-    font-weight: 600;
-    margin-bottom: 0.35rem;
-  }
-  .not-produced dd {
-    margin: 0;
-    font-size: var(--text-sm);
-    line-height: 1.9;
-    color: var(--color-ink-soft);
-    padding-inline-start: 1rem;
-    border-inline-start: 3px solid var(--color-line);
-  }
-
-  .caution {
-    margin-block: 1.5rem;
-    padding: 0.875rem 1.125rem;
-    border-inline-start: 3px solid var(--color-warn);
-    background: var(--color-bg-light);
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .examples,
-  .files {
-    list-style: none;
-    padding: 0;
-    display: grid;
-    gap: 0.75rem;
-  }
-  .examples li,
-  .files li {
-    display: grid;
-    gap: 0.25rem;
-  }
-  .examples span,
-  .files span {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .danger-inline {
-    margin-block: 1.5rem;
-    padding: 0.875rem 1.125rem;
-    border-inline-start: 3px solid var(--color-critical);
-    background: var(--color-bg-light);
-    font-size: var(--text-sm);
-    line-height: 1.9;
-  }
-  .rules li {
-    margin-block: 0.75rem;
-    line-height: 1.9;
-  }
-  .note {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
+  .rules strong { color: var(--color-primary); }
+  .not-produced > div { align-items: start; }
+  .type h2 { font-size: var(--text-2xl); font-family: var(--font-kai); font-weight: 400; color: var(--color-primary); }
+  .type p strong { font-family: var(--font-kai); font-weight: 400; color: var(--color-accent-dark); }
+  .looks { list-style: none; }
+  .type ul.looks { padding: 0; display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+  .looks li { margin: 0; --ratio: 0.7; --zoom: 1.35; --shift: 0.1; }
+  .looks a { display: inline-block; font-weight: 700; line-height: 1.5; margin-top: 0.625rem; }
+  .looks span:not(.sheet) { display: block; font-size: var(--text-xs); line-height: 1.65; color: var(--color-ink-soft); }
+  @media (min-width: 640px) {
+    .type ul.looks { grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .looks li:only-child { grid-column: 1 / 3; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; }
   }
 </style>

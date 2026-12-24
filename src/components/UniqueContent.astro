@@ -6,6 +6,8 @@
  * part="body" ：逐段說明、常見錯誤與改法、與相近文件的差異、法源與出處、常見問題。
  * 任何欄位缺或是空陣列就整段不渲染；data 為 null 時什麼都不輸出，既有頁面不受影響。
  *
+ * 每一段都是滿版橫帶，只能直接放在 <main class="in"> 底下，不要放進 .in-wrap 或 .prose。
+ *
  * 問答一律直接攤開，不收進 <details>：Google 對問答的唯一要求是內容對人立即可見
  * （見 seo-ops rules/jsonld-rules.json），藏在展開區的不算。
  */
@@ -32,202 +34,155 @@ const hasLegal = has('legal') || has('sources');
 ---
 
 {data && part === 'intro' && has('scenario') && (
-  <section class="uq" id="u-when">
-    <h2>{H.scenario}</h2>
-    {data.scenario.map((p: string) => <p>{p}</p>)}
+  <section class="uq band when" id="u-when">
+    <div class="in-wrap">
+      <h2>{H.scenario}</h2>
+      <div class="col">{data.scenario.map((p: string) => <p>{p}</p>)}</div>
+    </div>
   </section>
 )}
 
 {data && part === 'body' && (
   <>
     {has('structure') && (
-      <section class="uq" id="u-structure">
-        <h2>{H.structure}</h2>
-        <dl class="structure">
-          {data.structure.map((s: any) => (
-            <div>
-              <dt>{s.part}</dt>
-              <dd>{s.explain}</dd>
-            </div>
-          ))}
-        </dl>
+      <section class="uq band structure" id="u-structure">
+        <div class="in-wrap">
+          <h2>{H.structure}</h2>
+          <dl class="in-form">
+            {data.structure.map((s: any) => (
+              <div>
+                <dt>{s.part}</dt>
+                <dd>{s.explain}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </section>
     )}
 
     {has('mistakes') && (
-      <section class="uq" id="u-mistakes">
-        <h2>{H.mistakes}</h2>
-        <ol class="mistakes">
-          {data.mistakes.map((m: any) => (
-            <li>
-              <p class="wrong"><span class="tag">常見寫法</span>{m.wrong}</p>
-              <p class="fix"><span class="tag">改成</span>{m.fix}</p>
-              {m.why && <p class="why">{m.why}</p>}
-            </li>
-          ))}
-        </ol>
+      <section class="uq band paper mistakes" id="u-mistakes">
+        <div class="in-wrap">
+          <h2>{H.mistakes}</h2>
+          <ol>
+            {data.mistakes.map((m: any) => (
+              <li>
+                <p class="wrong"><span class="tag">常見寫法</span><span class="bad">{m.wrong}</span></p>
+                <p class="fix"><span class="tag">改成</span>{m.fix}</p>
+                {m.why && <p class="why">{m.why}</p>}
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
     )}
 
-    {has('compare') && (
-      <section class="uq" id="u-compare">
-        <h2>{H.compare}</h2>
-        <dl class="compare">
-          {data.compare.map((c: any) => (
-            <div>
-              <dt>{c.href ? <a href={local(c.href)}>{c.with}</a> : c.with}</dt>
-              <dd>{c.diff}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-    )}
+    {(has('compare') || hasLegal || has('faq')) && (
+      <div class="uq band refs">
+        <div class="in-wrap refs-grid">
+          {has('compare') && (
+            <section class="compare" id="u-compare">
+              <h2>{H.compare}</h2>
+              <dl>
+                {data.compare.map((c: any) => (
+                  <div>
+                    <dt>{c.href ? <a href={local(c.href)}>{c.with}</a> : c.with}</dt>
+                    <dd>{c.diff}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
 
-    {hasLegal && (
-      <section class="uq" id="u-legal">
-        <h2>{H.legal}</h2>
-        <ul class="legal">
-          {(data.legal ?? []).map((l: any) => (
-            <li>
-              <p class="cite">
-                <a href={l.url} rel="noopener">{l.law}{l.article ? ` ${l.article}` : ''}</a>
+          {hasLegal && (
+            <section class="legal" id="u-legal">
+              <h2>{H.legal}</h2>
+              <ul>
+                {(data.legal ?? []).map((l: any) => (
+                  <li>
+                    <p class="cite">
+                      <a href={l.url} rel="noopener">{l.law}{l.article ? ` ${l.article}` : ''}</a>
+                    </p>
+                    {l.quote && <blockquote>{l.quote}</blockquote>}
+                    <p>{l.point}</p>
+                  </li>
+                ))}
+                {(data.sources ?? []).map((s: any) => (
+                  <li>
+                    <p class="cite">
+                      <a href={s.url} rel="noopener">{s.title}</a>
+                      <span class="pub">{s.publisher}</span>
+                    </p>
+                    {s.point && <p>{s.point}</p>}
+                  </li>
+                ))}
+              </ul>
+              {has('legal') && (
+                <p class="in-note">條文連結到法務部全國法規資料庫，以該處顯示的現行條文為準。本頁是寫法參考，不是法律意見。</p>
+              )}
+              <p class="in-note">
+                站上的範例由 AI 起草、上線前跑過逐條格式檢核；哪些經過程式核對、哪些還沒做到，
+                見<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
               </p>
-              {l.quote && <blockquote>{l.quote}</blockquote>}
-              <p>{l.point}</p>
-            </li>
-          ))}
-          {(data.sources ?? []).map((s: any) => (
-            <li>
-              <p class="cite">
-                <a href={s.url} rel="noopener">{s.title}</a>
-                <span class="pub">{s.publisher}</span>
-              </p>
-              {s.point && <p>{s.point}</p>}
-            </li>
-          ))}
-        </ul>
-        {has('legal') && (
-          <p class="small">條文連結到法務部全國法規資料庫，以該處顯示的現行條文為準。本頁是寫法參考，不是法律意見。</p>
-        )}
-        <p class="small">
-          站上的範例由 AI 起草、上線前跑過逐條格式檢核；哪些經過程式核對、哪些還沒做到，
-          見<a href={`${base}about-content/`}>這些內容怎麼產生</a>。
-        </p>
-      </section>
-    )}
+            </section>
+          )}
 
-    {has('faq') && (
-      <section class="uq" id="u-faq">
-        <h2>{H.faq}</h2>
-        {data.faq.map((f: any) => (
-          <div class="qa">
-            <h3>{f.q}</h3>
-            <p>{f.a}</p>
-          </div>
-        ))}
-      </section>
+          {has('faq') && (
+            <section class="faq" id="u-faq">
+              <h2>{H.faq}</h2>
+              <div class="qas">
+                {data.faq.map((f: any) => (
+                  <div class="qa">
+                    <h3>{f.q}</h3>
+                    <p>{f.a}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     )}
   </>
 )}
 
 <style>
-  .uq h2 {
-    font-size: var(--text-xl);
-    margin-top: 3rem;
-    margin-bottom: 1rem;
+  .uq p { text-wrap: pretty; }
+  .when p { margin-top: 0.75rem; }
+  .structure .in-form { margin-top: 1.25rem; }
+  /* 朱筆改正 */
+  .mistakes ol { list-style: none; margin: 0.75rem 0 0; padding: 0; }
+  .mistakes li { padding-block: 1.125rem; border-bottom: 1px solid var(--color-line); }
+  .wrong { font-family: var(--font-kai); font-size: var(--text-base); line-height: 1.65; }
+  .bad { text-decoration: underline wavy var(--color-accent) 1.5px; text-underline-offset: 0.3em; }
+  .fix { font-weight: 700; line-height: 1.7; color: var(--color-accent-dark); margin-top: 0.5rem; }
+  .tag { display: block; font-family: var(--font-sans); font-size: var(--text-xs); font-weight: 400; line-height: 1.4; color: var(--color-ink-soft); }
+  .why { font-size: var(--text-xs); line-height: 1.7; color: var(--color-ink-soft); margin-top: 0.5rem; }
+  /* 出處與問答 */
+  .refs-grid { display: grid; gap: 2.5rem; }
+  .compare dl { margin-top: 0.75rem; border-top: 2px solid var(--color-primary); }
+  .compare dl > div { padding-block: 0.875rem; border-bottom: 1px solid var(--color-line); }
+  .compare dt { font-weight: 700; color: var(--color-primary); }
+  .compare dd { font-size: var(--text-xs); line-height: 1.75; color: var(--color-ink-soft); margin-top: 0.125rem; }
+  .legal ul { list-style: none; margin: 0.75rem 0 0; padding: 0; border-top: 2px solid var(--color-primary); }
+  .legal li { padding-block: 0.875rem; border-bottom: 1px solid var(--color-line); }
+  .legal li p:not(.cite) { font-size: var(--text-xs); line-height: 1.75; color: var(--color-ink-soft); }
+  .cite { font-weight: 700; line-height: 1.6; }
+  .pub { font-weight: 400; font-size: var(--text-xs); color: var(--color-ink-soft); margin-inline-start: 0.75rem; }
+  .legal blockquote { margin-block: 0.5rem; font-size: var(--text-sm); }
+  .legal .in-note { margin-top: 0.75rem; }
+  .qa { margin-top: 1rem; }
+  .qa h3 { font-size: var(--text-sm); font-weight: 700; line-height: 1.5; }
+  .qa p { color: var(--color-ink-soft); margin-top: 0.25rem; }
+  @media (min-width: 768px) {
+    .mistakes ol { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; }
+    .qas { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 4rem; }
   }
-  .uq p,
-  .uq dd,
-  .uq li {
-    font-size: var(--text-base);
-    line-height: 1.9;
-  }
-  .uq > p + p {
-    margin-top: 0.75rem;
-  }
-  .structure,
-  .compare {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-  }
-  .structure div,
-  .compare div {
-    padding: 0.75rem 0;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .structure dt,
-  .compare dt {
-    font-size: var(--text-base);
-    font-weight: 700;
-    margin-bottom: 0.25rem;
-  }
-  .compare dt a,
-  .cite a {
-    color: var(--color-primary);
-  }
-  .structure dd,
-  .compare dd {
-    margin: 0;
-    color: var(--color-ink-soft);
-  }
-  .mistakes {
-    display: grid;
-    gap: 1.25rem;
-    padding-inline-start: 1.5rem;
-  }
-  .mistakes p {
-    margin: 0.25rem 0;
-  }
-  .tag {
-    display: inline-block;
-    font-size: var(--text-xs);
-    margin-inline-end: 0.5rem;
-    padding: 0 0.5rem;
-    border-radius: 0.25rem;
-    background: var(--color-bg-light);
-    color: var(--color-ink-soft);
-  }
-  .fix .tag {
-    color: var(--color-primary);
-  }
-  .why {
-    color: var(--color-ink-soft);
-  }
-  .legal {
-    display: grid;
-    gap: 1.25rem;
-    list-style: none;
-    padding-inline-start: 0;
-  }
-  .legal li {
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-line);
-  }
-  .cite {
-    font-weight: 700;
-  }
-  .pub {
-    font-weight: 400;
-    font-size: var(--text-xs);
-    color: var(--color-ink-muted);
-    margin-inline-start: 0.75rem;
-  }
-  .legal blockquote {
-    margin: 0.5rem 0;
-    padding: 0.5rem 1rem;
-    border-inline-start: 3px solid var(--color-line);
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-    line-height: 1.9;
-  }
-  .small {
-    font-size: var(--text-xs);
-    color: var(--color-ink-muted);
-    margin-top: 1rem;
-  }
-  .qa h3 {
-    font-size: var(--text-lg);
-    margin: 1.5rem 0 0.5rem;
+  @media (min-width: 1024px) {
+    .when .in-wrap { display: grid; grid-template-columns: 22rem minmax(0, 1fr); column-gap: 4rem; }
+    .when .col p:first-child { margin-top: 0; }
+    .refs-grid { grid-template-columns: 1fr 1fr; gap: 4rem 5rem; }
+    .faq { grid-column: 1 / 3; }
+    .refs-grid > section:only-child, .legal:first-child { grid-column: 1 / 3; }
   }
 </style>

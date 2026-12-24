@@ -1,0 +1,20 @@
+---
+/** 從整頁公文裁出一段（主旨、說明…）來看。top／height 是佔整頁高度的比例。 */
+import images from '../data/sheet-images.json';
+interface Props { id: string; top: number; height: number; alt: string }
+const { id, top, height, alt } = Astro.props;
+if (!images[id]) throw new Error(`缺公文縮圖 ${id}`);
+const H = 1273 / 900;
+const W = 0.8; // 左右各裁一成紙邊
+---
+
+<span class="strip" style={`aspect-ratio:${W} / ${(height * H).toFixed(4)}`}><img
+  src={`/img/sheets/${id}.webp`}
+  width="900" height="1273" loading="lazy" decoding="async" alt={alt}
+  style={`margin-top:${((-top * H) / W * 100).toFixed(2)}%`}
+/></span>
+
+<style>
+  .strip { display: block; overflow: hidden; background: var(--color-white); border-block: 1px solid var(--color-line); }
+  img { display: block; max-width: none; width: 125%; height: auto; margin-inline-start: -12.5%; }
+</style>
